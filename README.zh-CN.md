@@ -35,11 +35,11 @@
 #### 下载后双击
 
 1. 从[发布页面](https://github.com/Jihun-s/local-meeting-scribe/releases/latest)下载 `Meeting-Scribe-mac-arm64.dmg` 并打开。
-2. 把“Meeting Scribe”拖到 `Applications` 文件夹，然后从那里打开。
+2. 在打开的窗口里双击“Meeting Scribe”。（窗口里用图示说明了这些步骤。）
 3. **第一次打开时 macOS 会阻止**，因为应用没有 Apple 的付费开发者签名。点击“完成”，然后依次进入
-   系统设置 → 隐私与安全性 → 最下方的“安全性” → **“仍要打开”** → 再点一次“仍要打开” → 输入 Mac 密码。
-   （这个按钮只在尝试打开应用后约一小时内显示。如果没有看到，请再打开一次应用。）
-4. 应用打开后，点击 「설치 시작」（开始安装）。它会下载程序和转写模型（约 3.5GB），然后逐步引导你开启录制权限。
+   双击磁盘映像窗口里的 **“Open Security Settings”** 并点“打开”（会打开 系统设置 → 隐私与安全性）→ 最下方的“安全性” → **“仍要打开”** → 再点一次“仍要打开” → 输入 Mac 密码。
+   （这个按钮只在 macOS 阻止应用之后出现，并显示约一小时。如果没有看到，请再双击一次应用。）
+4. 应用打开后，点击 「설치 시작」（开始安装）。它会下载程序和转写模型（约 3.5GB），把应用放到个人文件夹的“应用程序”（`~/Applications`）并从那里重新打开，然后逐步引导你开启录制权限。之后可以推出并删除磁盘映像。
    如果已装有旧版本，按钮会显示 「업데이트 시작」（开始更新）。会议资料、设置和已下载的模型都会保留。
 
 #### 在终端运行一行命令（不会出现 macOS 警告）
@@ -62,7 +62,7 @@ curl -fsSL https://raw.githubusercontent.com/Jihun-s/local-meeting-scribe/main/g
 powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/latest/download/get.ps1 | iex"
 ```
 
-- 不会改动注册表、PATH 或安全设置。完成后，开始菜单中会出现“Meeting Scribe”。
+- 不会改动注册表、PATH 或安全设置。完成后应用会自动打开。以后从开始菜单打开“Meeting Scribe”。
 - 第一次会下载约 4.5GB（软件包 1.4GB，模型 3.1GB）。
 
 ### 第一次打开时
@@ -79,7 +79,16 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 
 如果只想转写已有的文件，则不需要任何权限，直接使用“导入文件…”即可。
 
-生成会议纪要需要语言模型（转写和区分说话人不需要）。请安装 [Ollama](https://ollama.com)，并在应用的设置中选择模型。详见 [docs/minutes.md](docs/minutes.md)（英文）。
+生成会议纪要需要语言模型（转写和区分说话人不需要）。在应用的设置 →“模型连接”中选择下面其中一种。如果已经在用其中某一种，直接选它即可。
+
+| 选择 | 需要准备 |
+|---|---|
+| **Ollama（推荐）** | 安装 [Ollama](https://ollama.com)，然后在应用中下载推荐模型 **`gemma4:12b`**（约 8GB） |
+| Claude、Codex | 已在本机安装并登录的 Claude 或 Codex 命令行工具 |
+| 使用 API 密钥的服务 | OpenAI、Claude、Gemini、Grok 之一的 API 密钥 |
+| OpenAI 兼容服务器 | LM Studio、llama.cpp 等服务器的地址 |
+
+详见 [docs/minutes.md](docs/minutes.md)（英文）。
 
 ### 更新与卸载
 

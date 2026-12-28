@@ -33,11 +33,11 @@ Intel·AMD의 내장 그래픽은 받아쓰기에 쓰지 않고 CPU로 처리한
 #### 받아서 더블클릭
 
 1. [릴리스 페이지](https://github.com/Jihun-s/local-meeting-scribe/releases/latest)에서 `Meeting-Scribe-mac-arm64.dmg`를 받아 연다.
-2. 「Meeting Scribe」를 `Applications` 폴더로 끌어다 놓고, 거기서 연다.
+2. 열린 창에서 「Meeting Scribe」를 더블클릭한다. (창에 이 순서가 그림으로 나와 있다.)
 3. **처음 한 번은 macOS가 막는다.** Apple의 유료 개발자 서명을 받지 않은 앱이라서다. 「완료」를 누른 뒤
-   시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 「보안」의 **「그래도 열기」** → 한 번 더 「그래도 열기」 → Mac 로그인 암호.
-   (이 단추는 앱을 열어 본 뒤 한 시간쯤만 보인다. 안 보이면 앱을 한 번 더 열어 본다.)
-4. 앱이 열리면 「설치 시작」을 누른다. 프로그램과 받아쓰기 모델(약 3.5GB)을 받고, 이어서 녹화 권한을 차례로 안내한다.
+   디스크 이미지 창의 **「Open Security Settings」**를 더블클릭하고 「열기」(시스템 설정 → 개인정보 보호 및 보안이 열린다) → 맨 아래 「보안」의 **「그래도 열기」** → 한 번 더 「그래도 열기」 → Mac 로그인 암호.
+   (이 단추는 macOS가 앱을 막은 뒤에만 나오고 한 시간쯤만 보인다. 안 보이면 앱을 한 번 더 더블클릭한다.)
+4. 앱이 열리면 「설치 시작」을 누른다. 프로그램과 받아쓰기 모델(약 3.5GB)을 받고, 앱을 사용자 폴더의 응용 프로그램(`~/Applications`)에 둔 뒤 거기서 다시 열어 녹화 권한을 차례로 안내한다. 그 뒤에는 디스크 이미지를 꺼내고 지워도 된다.
    이전 버전이 깔려 있으면 단추가 「업데이트 시작」이다. 회의 자료, 설정, 받은 모델은 그대로 둔다.
 
 #### 터미널 한 줄 (macOS의 경고가 없다)
@@ -60,7 +60,7 @@ curl -fsSL https://raw.githubusercontent.com/Jihun-s/local-meeting-scribe/main/g
 powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/latest/download/get.ps1 | iex"
 ```
 
-- 레지스트리, PATH, 보안 설정을 건드리지 않는다. 끝나면 시작 메뉴에 「Meeting Scribe」가 생긴다.
+- 레지스트리, PATH, 보안 설정을 건드리지 않는다. 끝나면 앱이 열린다. 다음부터는 시작 메뉴에서 「Meeting Scribe」를 연다.
 - 처음에는 약 4.5GB를 받는다(패키지 1.4GB, 모델 3.1GB).
 
 ### 처음 열면
@@ -77,7 +77,16 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 
 이미 있는 파일만 받아쓸 거라면 권한이 필요 없다. 「파일 가져오기…」를 쓴다.
 
-회의록에는 언어 모델이 필요하다. 받아쓰기와 화자 구분은 없어도 된다. [Ollama](https://ollama.com)를 깔고 앱의 설정에서 모델을 고른다. 자세한 것은 [docs/minutes.ko.md](docs/minutes.ko.md).
+회의록에는 언어 모델이 필요하다(받아쓰기와 화자 구분에는 필요 없다). 앱의 설정 → 「모델 연결」에서 아래 가운데 하나를 고른다. 이미 쓰고 있는 것이 있으면 그것을 고르면 된다.
+
+| 고르는 것 | 준비할 것 |
+|---|---|
+| **Ollama (권장)** | [Ollama](https://ollama.com)를 깔고, 앱에서 권장 모델 **`gemma4:12b`**(약 8GB)를 받는다 |
+| Claude, Codex | 이 컴퓨터에 깔려 있고 로그인해 둔 Claude 또는 Codex 명령줄 도구 |
+| API 키로 쓰는 서비스 | OpenAI, Claude, Gemini, Grok 가운데 하나의 API 키 |
+| OpenAI 호환 서버 | LM Studio, llama.cpp 같은 서버의 주소 |
+
+자세한 것은 [docs/minutes.ko.md](docs/minutes.ko.md).
 
 ### 업데이트, 제거
 

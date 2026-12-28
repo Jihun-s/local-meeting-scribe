@@ -1,30 +1,34 @@
 Meeting Scribe — read this first
 (한국어는 아래에 있습니다)
 
-1. Drag "Meeting Scribe" onto the Applications folder next to it.
-
-2. Open Meeting Scribe from your Applications folder.
+1. Double-click "Meeting Scribe" in this window.
    macOS blocks it the first time, because this app does not have Apple's paid
    developer signature. When macOS says that Apple could not verify it is free
-   of malware, click "Done". Then:
+   of malware, click "Done".
 
-     System Settings → Privacy & Security → "Security" at the very bottom
+2. Then double-click "Open Security Settings" in this window → "Open".
+   It opens System Settings → Privacy & Security (you can also go there yourself).
+
+     → "Security" at the very bottom
      → "Open Anyway" next to "Meeting Scribe" was blocked to protect your Mac
      → "Open Anyway" once more → your Mac login password
 
-   "Open Anyway" is shown for about an hour after you try to open the app.
-   If you do not see it, open the app once more. You only need to do this once.
+   "Open Anyway" appears only after macOS has blocked the app (step 1), and is
+   shown for about an hour. If you do not see it, double-click "Meeting Scribe"
+   once more. You only need to do this once.
 
-3. The app then guides you through the rest. The install screen is in Korean
-   only for now: click the button 「설치 시작」 (Start installation).
+3. Meeting Scribe opens. The install screen is in Korean only for now:
+   click the button 「설치 시작」 (Start installation).
    - It downloads the program and the transcription models
      (about 3.5 GB, the first time only).
+   - It puts the app in the Applications folder of your home folder
+     (~/Applications) and reopens it from there. After that you can eject and
+     delete this disk image, and find "Meeting Scribe" in Launchpad or Spotlight.
    - It guides you through the macOS permissions that recording needs.
    - It makes a 5-second test recording to check that sound is captured.
 
-   You may also open the app right here without dragging it. The installer then
-   puts the app in the Applications folder of your home folder (~/Applications)
-   and reopens it from there.
+   You may also drag "Meeting Scribe" into your Applications folder yourself
+   and open it from there. Steps 1 to 3 are the same.
 
 To install without the macOS warning, paste this line into Terminal instead.
 It installs the same thing:
@@ -46,26 +50,29 @@ Copyright (c) 2026 Jihun-s. License: GPL-3.0-or-later (LICENSE.txt, NOTICE.txt)
 
 한국어
 
-1. 「Meeting Scribe」를 옆의 Applications(응용 프로그램) 폴더로 끌어다 놓습니다.
-
-2. 응용 프로그램 폴더에서 Meeting Scribe를 엽니다.
+1. 이 창의 「Meeting Scribe」를 더블클릭합니다.
    처음 한 번은 macOS가 막습니다. 이 앱이 Apple의 유료 개발자 서명을 받지 않았기 때문입니다.
-   「Apple은 … 악성 코드가 … 없음을 확인할 수 없습니다」라는 창이 뜨면 「완료」를 누르고:
+   「Apple은 … 악성 코드가 … 없음을 확인할 수 없습니다」라는 창이 뜨면 「완료」를 누릅니다.
 
-     시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 「보안」
+2. 그다음 이 창의 「Open Security Settings」를 더블클릭 → 「열기」.
+   시스템 설정 → 개인정보 보호 및 보안이 열립니다(직접 찾아가도 됩니다).
+
+     → 맨 아래 「보안」
      → 「Mac을 보호하기 위해 ‘Meeting Scribe’을(를) 차단했습니다」 옆의 「그래도 열기」
      → 한 번 더 「그래도 열기」 → Mac 로그인 암호
 
-   「그래도 열기」는 앱을 열어 본 뒤 한 시간쯤만 보입니다. 안 보이면 앱을 한 번 더 열어 보세요.
-   이 확인은 처음 한 번뿐입니다.
+   「그래도 열기」는 macOS가 앱을 막은 뒤(1번)에만 나오고, 한 시간쯤만 보입니다.
+   안 보이면 「Meeting Scribe」를 한 번 더 더블클릭해 보세요. 이 확인은 처음 한 번뿐입니다.
 
-3. 앱이 열리면 화면이 나머지를 안내합니다.
+3. 앱이 열리면 「설치 시작」을 누릅니다. 화면이 나머지를 안내합니다.
    - 프로그램과 받아쓰기 모델을 내려받습니다 (약 3.5GB, 처음 한 번).
+   - 앱을 사용자 폴더의 응용 프로그램(~/Applications)에 두고 거기서 다시 엽니다.
+     그 뒤에는 이 디스크 이미지를 꺼내고 지워도 됩니다. 다음부터는 Launchpad나 Spotlight에서
+     「Meeting Scribe」로 엽니다.
    - 녹화에 필요한 macOS 권한을 차례로 켭니다.
    - 5초 시험 녹음으로 소리가 담기는지 확인합니다.
 
-   앱을 끌어다 놓지 않고 여기서 바로 열어도 됩니다. 그러면 설치하면서 앱을
-   ~/Applications 에 두고 거기서 다시 엽니다.
+   「Meeting Scribe」를 응용 프로그램 폴더로 직접 끌어다 놓고 거기서 열어도 됩니다. 1~3번은 같습니다.
 
 macOS의 경고 없이 설치하려면 터미널에 이 한 줄을 붙여 넣습니다 (같은 것이 설치됩니다):
 

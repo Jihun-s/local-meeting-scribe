@@ -15,7 +15,7 @@
 # What it never does: ask for administrator rights, touch PATH, the registry, the execution policy or any
 # security setting, look for or run a Python that is already on the PC, or remove the "from the web" mark.
 #
-# Environment: SCRIBE_DIR (program folder), SCRIBE_ARGS (options for install.py, e.g. "--no-models --open"),
+# Environment: SCRIBE_DIR (program folder), SCRIBE_ARGS (options for install.py, e.g. "--no-models --no-open"),
 #   SCRIBE_BASE_URL, SCRIBE_PACKAGE (a local bundle zip; its .sha256 beside it), SCRIBE_PYTHON_PACKAGE (a local
 #   python nupkg), SCRIBE_PYTHON (use this python.exe and fetch none), SCRIBE_FROM_APP=1 (the app asked for it),
 #   SCRIBE_LATEST=1 (install nothing: write the version of the latest release, or nothing and LASTEXITCODE 1 when it

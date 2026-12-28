@@ -18,7 +18,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 2. 프로그램 묶음(`local-meeting-scribe-win-x64.zip`)과 `.sha256`을 받아 확인 값을 견준다.
 3. Python을 받는다: python.org가 서명한 고정된 판(약 15MB). 확인 값과 서명을 보고 프로그램 폴더 안에 둔다.
    **PC에 깔린 Python은 찾지도 실행하지도 않는다.**
-4. 여섯 단계로 설치한다: 프로그램 → Python 환경 → 패키지(1.4GB를 받아 2.2GB로 풀린다) → 앱 창에 쓰는 파일(WebView2) → 모델(약 3.1GB) → 바로 가기.
+4. 여섯 단계로 설치한다: 프로그램 → Python 환경 → 패키지(1.4GB를 받아 2.2GB로 풀린다) → 앱 창에 쓰는 파일(WebView2) → 모델(약 3.1GB) → 바로 가기. 끝나면 앱을 연다.
 
 관리자 권한을 쓰지 않는다. 레지스트리, PATH, PowerShell 실행 정책, 보안 설정(Smart App Control, Defender)을 건드리지 않는다. 사용자 폴더 밖에는 아무것도 두지 않는다.
 
@@ -48,13 +48,13 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 `irm … | iex`에는 인자를 줄 수 없어서 환경 변수로 준다. 같은 PowerShell 창에서 먼저 넣는다.
 
 ```
-$env:SCRIBE_ARGS = "--no-models --open --desktop"
+$env:SCRIBE_ARGS = "--no-models --no-open --desktop"
 ```
 
 | 옵션 | 뜻 |
 |---|---|
 | `--no-models` | 모델을 지금 받지 않는다. 나중에 `scribe.cmd models`, 또는 「녹화 준비」 화면 |
-| `--open` | 끝나면 앱을 연다 |
+| `--no-open` | 끝에 앱을 열지 않는다 |
 | `--desktop` | 바탕 화면에도 바로 가기를 만든다 |
 
 | 환경 변수 | 뜻 |

@@ -35,11 +35,11 @@ There are two ways. Both install the same thing.
 #### Download and double-click
 
 1. Get `Meeting-Scribe-mac-arm64.dmg` from the [releases page](https://github.com/Jihun-s/local-meeting-scribe/releases/latest) and open it.
-2. Drag “Meeting Scribe” into the `Applications` folder and open it from there.
+2. Double-click “Meeting Scribe” in the window that opens. (The window shows these steps as a picture.)
 3. **macOS blocks it the first time**, because the app is not signed with a paid Apple developer certificate. Click “Done”, then go to
-   System Settings → Privacy & Security → “Security” at the bottom → **“Open Anyway”** → “Open Anyway” once more → your Mac password.
-   (The button is shown for about an hour after you try to open the app. If it is not there, open the app once more.)
-4. When the app opens, click 「설치 시작」 (Start installation). It downloads the program and the speech models (about 3.5 GB), then guides you through the recording permissions.
+   Double-click **“Open Security Settings”** in the disk image window and click “Open” (it opens System Settings → Privacy & Security) → “Security” at the bottom → **“Open Anyway”** → “Open Anyway” once more → your Mac password.
+   (The button appears only after macOS has blocked the app, and is shown for about an hour. If it is not there, double-click the app once more.)
+4. When the app opens, click 「설치 시작」 (Start installation). It downloads the program and the speech models (about 3.5 GB), puts the app in the Applications folder of your home folder (`~/Applications`) and reopens it from there, then guides you through the recording permissions. After that you can eject and delete the disk image.
    If an older version is installed, the button reads 「업데이트 시작」 (Start update). Your meetings, settings and downloaded models stay as they are.
 
 #### One line in Terminal (no macOS warning)
@@ -62,7 +62,7 @@ Open PowerShell from the Start menu and paste this line.
 powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/latest/download/get.ps1 | iex"
 ```
 
-- It does not touch the registry, PATH or security settings. When it is done, “Meeting Scribe” is in the Start menu.
+- It does not touch the registry, PATH or security settings. When it is done, the app opens. After that, open “Meeting Scribe” from the Start menu.
 - The first run downloads about 4.5 GB (1.4 GB of packages, 3.1 GB of models).
 
 ### The first time you open it
@@ -79,7 +79,16 @@ The “Recording setup” screen appears.
 
 If you only want to transcribe files you already have, you need no permissions: use “Import file…”.
 
-Minutes need a language model. Transcription and speaker separation work without one. Install [Ollama](https://ollama.com) and choose a model under Settings in the app. See [docs/minutes.md](docs/minutes.md).
+Minutes need a language model (transcription and speaker separation do not). Choose one of these under Settings → “Model connections” in the app. If you already use one of them, choose that.
+
+| Choice | What you need |
+|---|---|
+| **Ollama (recommended)** | Install [Ollama](https://ollama.com), then download the recommended model **`gemma4:12b`** (about 8 GB) from the app |
+| Claude, Codex | The Claude or Codex command-line tool, installed and signed in on this computer |
+| A service with an API key | An API key for OpenAI, Claude, Gemini or Grok |
+| OpenAI-compatible server | The address of a server such as LM Studio or llama.cpp |
+
+See [docs/minutes.md](docs/minutes.md).
 
 ### Update and uninstall
 

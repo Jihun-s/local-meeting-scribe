@@ -3,7 +3,7 @@
 """Windows 설치의 본체: 받은 묶음을 프로그램 폴더에 놓고 가상 환경, 패키지, WebView2, 모델, 바로 가기까지.
 
 get.ps1이 묶음을 받아 풀고, 가져온 Python으로 이 파일을 부른다:
-    <python> -I <묶음>\\tools\\win\\install.py --from <묶음> --dir <프로그램 폴더> [--no-models] [--open] [--desktop]
+    <python> -I <묶음>\\tools\\win\\install.py --from <묶음> --dir <프로그램 폴더> [--no-models] [--no-open] [--desktop]
 
 표준 라이브러리만 쓴다(패키지가 깔리기 전에 돈다). 사용자 폴더 안에서만 일한다: 관리자 권한, PATH, 레지스트리, 실행 정책,
 보안 설정을 건드리지 않는다. PC에 깔린 Python을 찾지 않는다(이 파일을 돌리는 Python이 가상 환경의 바탕이다).
@@ -30,7 +30,7 @@ APP_ID = "io.github.local-meeting-scribe.app"   # 작업 표시줄이 보는 앱
 KEEP = (".venv", ".tools", ".incoming")   # 프로그램 폴더에서 설치가 만든 것. 묶음의 목록이 건드리지 못한다
 OURS = (*KEEP, "Cache")   # 이것만 든 폴더는 빈 폴더로 본다 (Cache: 앱이 기본 프로그램 폴더 안에 두는 캐시)
 CHECK = ("numpy", "av", "ctranslate2", "onnxruntime", "tokenizers", "faster_whisper")
-USAGE = "쓰는 법: install.py [--from <묶음 폴더>] [--dir <프로그램 폴더>] [--no-models] [--open] [--desktop]"
+USAGE = "쓰는 법: install.py [--from <묶음 폴더>] [--dir <프로그램 폴더>] [--no-models] [--no-open] [--desktop]"
 
 # WScript.Shell로 적지 않는다: 경로를 Windows의 코드 페이지로 바꿔 적어, 거기에 없는 글자(일본어 Windows의 한글 사용자 이름 등)가 들면 만들지 못한다.
 # 탐색기의 개체(Shell.Application)는 글자를 그대로 적는다. 다만 이미 있는 파일만 열 수 있어 빈 파일을 먼저 놓는다.
@@ -491,16 +491,18 @@ def write_note(folder, links, env=None):
 # ---- 차례
 
 def options(argv):
-    out = {"from": str(HERE.parents[1]), "dir": None, "models": True, "open": False, "desktop": False}
+    out = {"from": str(HERE.parents[1]), "dir": None, "models": True, "open": True, "desktop": False}
     args = list(argv)
     while args:
         a = args.pop(0)
         if a in ("--from", "--dir") and args:
             out[a[2:]] = args.pop(0)
-        elif a == "--no-models":
-            out["models"] = False
-        elif a in ("--open", "--desktop"):
-            out[a[2:]] = True
+        elif a in ("--no-models", "--no-open"):
+            out[a[5:]] = False
+        elif a == "--desktop":
+            out["desktop"] = True
+        elif a == "--open":   # 0.4.6까지는 이것을 줘야 열었다. 그 판의 앱이 업데이트할 때 주므로 받아 준다
+            pass
         else:
             raise Stop(f"모르는 옵션입니다: {a}\n{USAGE}", code=2)
     return out
@@ -550,7 +552,11 @@ def install(opt, env=None):
     say(f"  명령으로 열기: & \"{dst / 'scribe.cmd'}\" app")   # &: PowerShell에서 따옴표로 묶은 경로를 실행하려면 있어야 한다
     say(f"  지우기: & \"{dst / 'uninstall.cmd'}\"")
     if opt["open"]:
-        launch([venv_python(dst, window=True), shell_script(dst)])
+        say("  앱을 엽니다.")
+        try:
+            launch([venv_python(dst, window=True), shell_script(dst)])
+        except OSError as e:   # 설치는 끝났다
+            say(f"  앱을 열지 못했습니다: {e}")
     return 0
 
 

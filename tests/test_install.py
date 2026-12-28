@@ -1146,7 +1146,9 @@ class ReleasePickTest(unittest.TestCase):
 
     def test_what_only_the_repository_uses_stays_out(self):
         self.assertEqual(self.keeps("tests/test_cli.py", "tests/support.py", ".gitignore", ".gitattributes", ".github/workflows/x.yml", "dist/x.tar.gz",
-                                    "tools/make-release.sh", "tools/make-icon.swift", "tools/dmg-first-open.txt", "tools/some-other-tool.py"), [])
+                                    "tools/make-release.sh", "tools/make-icon.swift", "tools/dmg-first-open.txt", "tools/some-other-tool.py",
+                                    "tools/make-dmg-background.swift", "tools/make-dmg-layout.py", "tools/dmg/DS_Store", "tools/dmg/background.tiff",
+                                    "tools/dmg/Open Security Settings.inetloc"), [])
 
     def test_of_the_documents_only_the_ones_for_readers_go_in(self):
         """맨 위의 .md는 README와 THIRD-PARTY-NOTICES, docs/는 영어와 한국어가 짝인 것만. 새 작업용 글을 적는 것을 잊어도 나가지 않는다. Windows의 묶음과 같다"""
@@ -1202,18 +1204,50 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(Path(str(self.dmg) + ".sha256").read_text(encoding="utf-8").split()[0], digest)
         self.assertLess(self.dmg.stat().st_size, 5_000_000)   # 프로그램과 모델은 넣지 않는다: 앱이 처음 켜질 때 받는다
 
-    def test_the_disk_image_holds_the_app_a_shortcut_to_applications_and_a_note(self):
+    def test_the_disk_image_holds_the_app_the_settings_shortcut_and_a_note(self):
+        """창에서 누를 것은 둘뿐이다: 앱(더블클릭하면 macOS가 막는다)과 설정 바로가기. Applications 폴더 바로가기는 두지 않는다:
+        끌어다 놓게 하면 「열어 보기」를 건너뛰고 설정부터 열게 되는데, 「그래도 열기」는 앱이 한 번 막힌 뒤에만 나온다. 앱은 설치가 자리를 잡아 준다."""
         import unicodedata
         point = self.mounted()
         names = sorted(unicodedata.normalize("NFC", f.name) for f in point.iterdir() if not f.name.startswith("."))
-        self.assertEqual(names, ["Applications", "LICENSE.txt", "Meeting Scribe.app", "NOTICE.txt", "READ ME FIRST.txt"])
+        self.assertEqual(names, ["LICENSE.txt", "Meeting Scribe.app", "NOTICE.txt", "Open Security Settings.inetloc", "READ ME FIRST.txt"])
         for name in ("LICENSE", "NOTICE"):
             self.assertEqual((point / f"{name}.txt").read_bytes(), (ROOT / name).read_bytes())
-        self.assertEqual(os.readlink(point / "Applications"), "/Applications")
         english, _, korean = (point / "READ ME FIRST.txt").read_text(encoding="utf-8").partition("\n한국어\n")   # 영어 먼저, 한국어를 아래에
         for note, settings, button in ((english, "Privacy & Security", "Open Anyway"), (korean, "개인정보 보호 및 보안", "그래도 열기")):
-            for words in (settings, button, "curl -fsSL"):   # macOS가 처음 막을 때 푸는 길, 경고 없는 길
+            for words in (settings, button, "curl -fsSL", "Open Security Settings"):   # macOS가 처음 막을 때 푸는 길(과 그리로 가는 바로가기), 경고 없는 길
                 self.assertIn(words, note)
+            self.assertLess(note.index("Meeting Scribe"), note.index("Open Security Settings"))   # 앱을 먼저 열고, 그다음에 설정
+        self.assertIn("double-click", english.split("\n2.")[0].lower())   # 첫 걸음은 창 안의 앱을 더블클릭하는 것이다(끌어다 놓기가 아니다)
+        self.assertIn("더블클릭", korean.split("\n2.")[0])
+
+    def test_the_disk_image_has_a_shortcut_that_opens_the_security_settings(self):
+        """macOS는 앱의 코드가 돌기 전에 막으므로 앱이 안내할 수 없다. 창 안의 바로가기가 「그래도 열기」가 있는 설정 화면을 연다.
+        프로그램이 아니라 주소 하나라서 받은 이미지 안에서도 막히지 않는다(열지 한 번 묻는다)."""
+        import plistlib
+        point = self.mounted()
+        shortcut = point / "Open Security Settings.inetloc"
+        self.assertEqual(plistlib.loads(shortcut.read_bytes()), {"URL": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"})
+        info = subprocess.run(["xattr", "-px", "com.apple.FinderInfo", str(shortcut)], capture_output=True, text=True)
+        flags = bytes.fromhex("".join(info.stdout.split()))[8:10] if info.returncode == 0 else b""
+        self.assertEqual(flags, b"\x00\x10", info.stderr)   # 확장자를 숨긴다: 창에는 「Open Security Settings」로 보인다
+
+    def test_the_disk_image_window_is_laid_out_with_a_picture_of_the_steps(self):
+        """창의 그림이 세 걸음을 보여 주고, 아이콘은 그림이 가리키는 자리에 놓인다. 배치는 한 번 만들어 커밋해 둔 것을 그대로 넣는다(Finder를 조종하지 않는다)."""
+        import unicodedata
+        point = self.mounted()
+        layout = (point / ".DS_Store").read_bytes()
+        self.assertEqual(layout, (ROOT / "tools/dmg/DS_Store").read_bytes())
+        self.assertEqual((point / ".background/background.tiff").read_bytes(), (ROOT / "tools/dmg/background.tiff").read_bytes())
+        for f in point.iterdir():   # 든 것 모두의 자리가 적혀 있다: 파일을 더하고 자리를 잊으면 다른 아이콘 위에 겹친다
+            if f.name not in (".fseventsd", ".Trashes", ".HFS+ Private Directory Data\r", ".journal", ".journal_info_block"):
+                name = unicodedata.normalize("NFC", f.name)
+                self.assertIn(name.encode("utf-16-be") + b"Ilocblob", layout, name)
+        self.assertIn(b"icvpblob", layout)   # 아이콘 보기의 설정(배경 그림, 아이콘 크기)
+        self.assertIn(b"bwspblob", layout)   # 창의 크기
+        self.assertIn(b"/.background/background.tiff", layout)
+        for mine in (b"/Users/", b"/private/", b"/var/folders"):   # 만든 PC의 경로가 적히지 않았다
+            self.assertNotIn(mine, layout)
 
     def test_the_app_on_the_disk_image_is_the_very_app_in_the_package(self):
         """어느 길로 깔아도 같은 앱이어야 macOS 권한이 갈리지 않는다."""

@@ -62,12 +62,12 @@ curl -fsSL <address> | SCRIBE_DIR=~/tools/scribe bash   # put the program in ano
 
 This way needs no Terminal. `Meeting-Scribe-mac-arm64.dmg` holds only the app (about 0.3 MB). The app downloads the program and the models the first time it opens.
 
-1. Open the DMG, drag the app into `Applications` and open it.
-2. macOS blocks it once, because it is an unsigned app downloaded with a browser. Click “Done” → System Settings → Privacy & Security → “Security” at the bottom → “Open Anyway” → “Open Anyway” again → your login password. The button is shown for about an hour after you try to open the app.
+1. Open the DMG and double-click the app in its window. The window shows the steps as a picture.
+2. macOS blocks it once, because it is an unsigned app downloaded with a browser. Click “Done” → double-click “Open Security Settings” in the disk image window → “Open” (it opens System Settings → Privacy & Security) → “Security” at the bottom → “Open Anyway” → “Open Anyway” again → your login password. The button appears only after macOS has blocked the app, and is shown for about an hour: if it is missing, double-click the app once more.
 3. The app shows an **install screen**. 「설치 시작」 (Start installation) runs the `get.sh` inside the app, which is the same file as the one-line install, and shows each step and the download progress. While it installs, the only button is 「그만두고 끝내기」 (Stop and quit); there is nothing to press. If it fails, it shows the reason and 「다시 시도」 (Try again). If you quit partway, what was downloaded is kept and it continues the next time.
 4. The “Recording setup” screen then guides you through the permissions.
 
-You may also open the app straight from the DMG without dragging it. It does not work from there: macOS ties permissions to where an app is, so it hands over to the copy that the installer puts in `~/Applications`. After that you can eject and delete the DMG.
+The app does not work from inside the DMG: macOS ties permissions to where an app is, so it hands over to the copy that the installer puts in `~/Applications`. After that you can eject and delete the DMG. You may also drag the app into `/Applications` yourself and open it from there; it then stays where you put it.
 
 ## Where things go
 
@@ -146,7 +146,7 @@ The recorder and the app are built on your Mac, so you need the Xcode command li
 | What you see | What to do |
 |---|---|
 | The app shows the install screen again | The program folder was moved or deleted, or an installation was interrupted. Click 「설치 시작」 (Start installation). It continues with what was downloaded |
-| macOS says the app cannot be opened or cannot be verified | It is an unsigned app downloaded with a browser. Click “Done” → System Settings → Privacy & Security → “Security” → “Open Anyway”. If the button is missing, open the app once more and look again |
+| macOS says the app cannot be opened or cannot be verified | It is an unsigned app downloaded with a browser. Click “Done” → System Settings → Privacy & Security (the “Open Security Settings” shortcut in the disk image opens it) → “Security” → “Open Anyway”. If the button is missing, open the app once more and look again |
 | macOS says the app is damaged | The download was corrupted, or a file in the app changed. Download the DMG again (you can check it against the `.sha256`). If you installed from the tar.gz, use the `xattr` command above |
 | 「설치를 끝내지 못했습니다」 (could not finish) on the install screen | Read the reason and 「자세히」 (Details). It is usually the network. 「다시 시도」 (Try again) continues with what was downloaded |
 | A message says the server stopped (「Meeting Scribe의 서버가 멈췄습니다」) and the app closes | Open the app again. If it happens every time, click 「업데이트 · 다시 설치…」 (Update or reinstall) in that message. Meetings and settings are kept |

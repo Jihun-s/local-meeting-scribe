@@ -84,14 +84,24 @@ COPYFILE_DISABLE=1 tar --uid 0 --gid 0 --uname "" --gname "" -czf "$OUT/$NAME" -
 ( cd "$OUT" && shasum -a 256 "$NAME" > "$NAME.sha256" )
 print -- "[묶음] $OUT/$NAME  ($(du -h "$OUT/$NAME" | cut -f1 | tr -d ' '), 버전 $(cat VERSION), 파일 $(wc -l < "$STAGE/MANIFEST" | tr -d ' ')개)"
 
-# 디스크 이미지: 묶음에 넣은 바로 그 앱(어느 길로 깔아도 같은 앱이라 macOS 권한이 갈리지 않는다), 응용 프로그램 폴더 바로가기, 처음 여는 법.
+# 디스크 이미지: 묶음에 넣은 바로 그 앱(어느 길로 깔아도 같은 앱이라 macOS 권한이 갈리지 않는다), 설정 바로가기, 처음 여는 법.
+# 처음 여는 법은 창에 그려 둔다: macOS가 앱을 막을 때는 앱의 코드가 돌기 전이라 앱이 안내할 수 없다.
 # 프로그램과 모델은 넣지 않는다: 앱이 처음 켜질 때 묶음을 받는다(넣으면 릴리스마다 앱이 바뀌어 권한이 풀린다).
 ditto --norsrc --noextattr "$STAGE/shell/mac/Meeting Scribe.app" "$DISK/Meeting Scribe.app"
-ln -s /Applications "$DISK/Applications"
+# Applications 폴더 바로가기는 두지 않는다: 창 안에서 앱을 바로 열게 한다(설치가 앱을 ~/Applications 에 놓고 거기서 다시 연다).
+# 끌어다 놓게 하면 열어 보기를 건너뛰고 설정부터 여는데, 「그래도 열기」는 앱이 한 번 막힌 뒤에만 나온다
 cp VERSION "$DISK/.version"   # 앱이 「깔린 프로그램보다 새 판의 디스크 이미지」인지 아는 쪽지(앱은 판마다 바뀌지 않는다)
 cp tools/dmg-first-open.txt "$DISK/READ ME FIRST.txt"
 cp LICENSE "$DISK/LICENSE.txt"
 cp NOTICE "$DISK/NOTICE.txt"   # 저작권 표시와 덧붙인 조건은 LICENSE가 아니라 여기에 있다
+# 「그래도 열기」가 있는 설정 화면을 여는 바로가기. 주소 하나가 든 파일이라 받은 이미지 안에서도 막히지 않는다. 확장자는 숨긴다(FinderInfo의 0x0010)
+cp "tools/dmg/Open Security Settings.inetloc" "$DISK/"
+xattr -wx com.apple.FinderInfo 0000000000000000001000000000000000000000000000000000000000000000 "$DISK/Open Security Settings.inetloc"
+# 창의 그림(세 걸음)과 배치. 한 번 만들어 커밋해 둔 것을 그대로 넣는다(tools/make-dmg-background.swift, tools/make-dmg-layout.py).
+# 배치는 그림을 「이 볼륨 이름 안의 이 경로」로 찾으므로 아래의 -volname, 그림의 이름과 맞아야 한다
+mkdir "$DISK/.background"
+cp tools/dmg/background.tiff "$DISK/.background/background.tiff"
+cp tools/dmg/DS_Store "$DISK/.DS_Store"
 rm -f "$OUT/$DMG"
 if ! made="$(hdiutil create -volname "Meeting Scribe" -srcfolder "$DISK" -fs HFS+ -format UDZO "$OUT/$DMG" 2>&1)"; then
   print -u2 -- "디스크 이미지를 만들지 못했습니다:\n$made"

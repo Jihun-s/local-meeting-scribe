@@ -505,11 +505,25 @@ class InstallTest(Case):
         self.assertTrue(self.link().is_file())
         self.assertIn("설치가 끝났습니다", out)
         self.assertEqual(self.fetched, [self.dst / ".tools" / "webview2"])
-        self.assertEqual(self.opened, [])   # --open을 주지 않으면 열지 않는다
-
-    def test_open_starts_the_app(self):
-        self.go("--open")
+        self.assertIn("앱을 엽니다", out)
         self.assertEqual(self.opened, [[install.venv_python(self.dst, window=True), self.dst / "shell" / "win" / "scribe_shell.pyw"]])
+
+    def test_the_app_is_not_opened_when_told_not_to(self):
+        for args in (["--no-open"], ["--open", "--no-open"], ["--no-open", "--open"]):   # Mac의 install.sh처럼 --no-open이 이긴다
+            code, out, err = self.go(*args)
+            self.assertEqual((code, err, self.opened), (0, "", []), args)
+            self.assertNotIn("앱을 엽니다", out)
+
+    def test_an_app_that_cannot_be_started_does_not_fail_the_install(self):
+        with mock.patch.object(install, "launch", side_effect=OSError("막혔습니다")):
+            code, out, err = self.go()
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("앱을 열지 못했습니다", out)
+        self.assertTrue(self.link().is_file())
+
+    def test_open_is_still_taken(self):   # 0.4.6까지의 앱이 업데이트할 때 준다
+        code, _, err = self.go("--open", "--no-models")
+        self.assertEqual((code, err, len(self.opened)), (0, "", 1))
 
     def test_models_are_fetched_only_when_missing_and_never_with_no_models(self):
         self.go()
@@ -543,7 +557,7 @@ class InstallTest(Case):
 
     def test_failed_packages_stop_before_the_shortcut(self):
         self.world.fail.add("pip")
-        code, _, err = self.go("--open")
+        code, _, err = self.go()
         self.assertEqual(code, 1)
         self.assertIn("패키지를 깔지 못했습니다", err)
         self.assertFalse(self.link().exists())

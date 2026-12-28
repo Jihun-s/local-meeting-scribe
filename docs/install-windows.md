@@ -18,7 +18,7 @@ What it does, in order:
 2. Downloads the program bundle (`local-meeting-scribe-win-x64.zip`) and its `.sha256`, and compares the checksum.
 3. Downloads Python: a fixed version signed by python.org (about 15 MB). It checks the checksum and the signature and keeps it inside the program folder.
    **It does not look for or run any Python already on your computer.**
-4. Installs in six steps: program → Python environment → packages (1.4 GB downloaded, 2.2 GB unpacked) → files for the app window (WebView2) → models (about 3.1 GB) → shortcuts.
+4. Installs in six steps: program → Python environment → packages (1.4 GB downloaded, 2.2 GB unpacked) → files for the app window (WebView2) → models (about 3.1 GB) → shortcuts. Then it opens the app.
 
 It does not use administrator rights. It does not touch the registry, PATH, the PowerShell execution policy or security settings (Smart App Control, Defender). It puts nothing outside your user folder.
 
@@ -48,13 +48,13 @@ Usually nothing has to be installed beforehand. If the Microsoft Visual C++ Redi
 `irm … | iex` cannot take arguments, so options are given as environment variables. Set them first, in the same PowerShell window.
 
 ```
-$env:SCRIBE_ARGS = "--no-models --open --desktop"
+$env:SCRIBE_ARGS = "--no-models --no-open --desktop"
 ```
 
 | Option | Meaning |
 |---|---|
 | `--no-models` | Do not download the models now. Later: `scribe.cmd models`, or the “Recording setup” screen |
-| `--open` | Open the app at the end |
+| `--no-open` | Do not open the app at the end |
 | `--desktop` | Make a desktop shortcut too |
 
 | Environment variable | Meaning |
