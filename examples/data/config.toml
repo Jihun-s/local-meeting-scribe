@@ -1,0 +1,7 @@
+# Settings shared by your computers. Only [minutes] is read from this file.
+# The model, its address and the folders are read only from machine.toml on each computer
+# (scribe.sh where shows its place). If machine.toml also has [minutes], it wins.
+
+[minutes]
+language = "same"     # language of the minutes: same (as the transcript) | ko | ja | en
+chunk_chars = 3000    # how much transcript the model gets at a time, in characters

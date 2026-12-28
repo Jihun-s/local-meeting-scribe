@@ -1,0 +1,58 @@
+# 환경·캐시
+.venv
+__pycache__/
+*.pyc
+.DS_Store
+
+# 편집기와 AI 도구가 저장소 폴더에 두는 설정 (이 PC의 경로가 들어 있다)
+.claude/
+.codex/
+.vscode/
+.idea/
+
+# 녹화와 받아쓰기 결과(회의 내용)는 올리지 않는다
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.m4a
+*.mp3
+*.wav
+*.aiff
+*.flac
+*.ogg
+*.opus
+*.aac
+*.srt
+recordings/
+app-data/
+# 받아쓴 글은 <회의 이름>.txt라서 .txt는 모두 뺀다. 프로그램의 것만 넣는다
+*.txt
+!requirements-*.txt
+!examples/data/terms/example.txt
+!tools/*.txt
+# 결과마다 붙는 이름 (scribe/filenames.py. 아래 넷은 예전의 한국어 이름)
+*_speakers.txt
+*_speakers.json
+*_minutes.md
+*_minutes.*.md
+*_minutes.json
+*_term-suggestions.txt
+*_info.json
+*_화자.*
+*_회의록*
+*_용어제안.txt
+*_정보.json
+
+# 빌드 결과
+recorder/mac/scribe-record
+recorder/mac/scribe-record.new
+recorder/mac/scribe-record.stamp
+dist/
+
+# 설치가 프로그램 폴더 안에 두는 것 (Python이 없을 때 받아 오는 uv와 Python)
+.tools/
+
+# 셸 앱 빌드 결과
+shell/mac/*.app
+shell/mac/.build/

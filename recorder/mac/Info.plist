@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.local-meeting-scribe.record</string>
+	<key>CFBundleName</key>
+	<string>scribe-record</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Jihun-s</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Records your microphone as a separate track of the meeting recording. The recording is saved on this Mac.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Records the sound of the meeting playing on this Mac. The recording is saved on this Mac.</string>
+</dict>
+</plist>

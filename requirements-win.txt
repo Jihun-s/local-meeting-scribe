@@ -1,0 +1,30 @@
+# Windows(x64)용. 받아쓰기는 faster-whisper(CTranslate2), NVIDIA GPU가 있으면 그것으로(nvidia-* 패키지가 cuBLAS·cuDNN을 가져온다).
+# av는 18.1.1에 둔다: 19.x의 DLL은 Smart App Control에 막힌 PC가 있었고, 18.1.0은 PyPI에서 거둬들여졌다(소리를 풀 때의 메모리 오류).
+# 설치: pip install --no-deps -r requirements-win.txt   (torch는 깔지 않는다)
+anyio==4.15.1
+av==18.1.1
+certifi==2026.11.20
+click==8.5.0
+colorama==0.4.6
+ctranslate2==4.8.2
+faster-whisper==1.2.1
+filelock==4.4.2
+flatbuffers==25.12.19
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.7.0
+httpcore==1.0.9
+httpx==0.28.1
+huggingface_hub==1.33.0
+idna==3.20
+numpy==2.5.3
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cuda-nvrtc-cu12==12.9.86
+nvidia-cudnn-cu12==9.27.0.42
+onnxruntime==1.30.0
+packaging==26.3
+protobuf==7.36.2
+PyYAML==6.0.3
+tokenizers==0.23.2
+tqdm==4.70.1
+typing_extensions==4.16.0

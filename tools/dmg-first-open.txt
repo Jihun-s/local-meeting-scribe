@@ -1,0 +1,77 @@
+Meeting Scribe — read this first
+(한국어는 아래에 있습니다)
+
+1. Drag "Meeting Scribe" onto the Applications folder next to it.
+
+2. Open Meeting Scribe from your Applications folder.
+   macOS blocks it the first time, because this app does not have Apple's paid
+   developer signature. When macOS says that Apple could not verify it is free
+   of malware, click "Done". Then:
+
+     System Settings → Privacy & Security → "Security" at the very bottom
+     → "Open Anyway" next to "Meeting Scribe" was blocked to protect your Mac
+     → "Open Anyway" once more → your Mac login password
+
+   "Open Anyway" is shown for about an hour after you try to open the app.
+   If you do not see it, open the app once more. You only need to do this once.
+
+3. The app then guides you through the rest. The install screen is in Korean
+   only for now: click the button 「설치 시작」 (Start installation).
+   - It downloads the program and the transcription models
+     (about 3.5 GB, the first time only).
+   - It guides you through the macOS permissions that recording needs.
+   - It makes a 5-second test recording to check that sound is captured.
+
+   You may also open the app right here without dragging it. The installer then
+   puts the app in the Applications folder of your home folder (~/Applications)
+   and reopens it from there.
+
+To install without the macOS warning, paste this line into Terminal instead.
+It installs the same thing:
+
+  curl -fsSL https://raw.githubusercontent.com/Jihun-s/local-meeting-scribe/main/get.sh | bash
+
+You need an Apple Silicon Mac (M1 or later), macOS 15 or later, and about 5 GB
+of free disk space.
+Recording, transcription and speaker separation all run on this Mac.
+If you use an external AI instead of a local LLM, the meeting text passes
+through that service's servers.
+To update, use 「업데이트…」 (Update…) in the app menu. How to uninstall, and more:
+https://github.com/Jihun-s/local-meeting-scribe
+
+Copyright (c) 2026 Jihun-s. License: GPL-3.0-or-later (LICENSE.txt, NOTICE.txt)
+
+
+----------------------------------------------------------------------
+
+한국어
+
+1. 「Meeting Scribe」를 옆의 Applications(응용 프로그램) 폴더로 끌어다 놓습니다.
+
+2. 응용 프로그램 폴더에서 Meeting Scribe를 엽니다.
+   처음 한 번은 macOS가 막습니다. 이 앱이 Apple의 유료 개발자 서명을 받지 않았기 때문입니다.
+   「Apple은 … 악성 코드가 … 없음을 확인할 수 없습니다」라는 창이 뜨면 「완료」를 누르고:
+
+     시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 「보안」
+     → 「Mac을 보호하기 위해 ‘Meeting Scribe’을(를) 차단했습니다」 옆의 「그래도 열기」
+     → 한 번 더 「그래도 열기」 → Mac 로그인 암호
+
+   「그래도 열기」는 앱을 열어 본 뒤 한 시간쯤만 보입니다. 안 보이면 앱을 한 번 더 열어 보세요.
+   이 확인은 처음 한 번뿐입니다.
+
+3. 앱이 열리면 화면이 나머지를 안내합니다.
+   - 프로그램과 받아쓰기 모델을 내려받습니다 (약 3.5GB, 처음 한 번).
+   - 녹화에 필요한 macOS 권한을 차례로 켭니다.
+   - 5초 시험 녹음으로 소리가 담기는지 확인합니다.
+
+   앱을 끌어다 놓지 않고 여기서 바로 열어도 됩니다. 그러면 설치하면서 앱을
+   ~/Applications 에 두고 거기서 다시 엽니다.
+
+macOS의 경고 없이 설치하려면 터미널에 이 한 줄을 붙여 넣습니다 (같은 것이 설치됩니다):
+
+  curl -fsSL https://raw.githubusercontent.com/Jihun-s/local-meeting-scribe/main/get.sh | bash
+
+필요한 것: Apple Silicon(M1 이후) Mac, macOS 15 이상, 빈 디스크 약 5GB.
+녹음, 받아쓰기, 화자 구분을 모두 이 Mac 안에서 처리합니다.
+로컬 LLM이 아닌 외부 AI를 사용하면 회의 내용이 해당 서버를 거칩니다.
+업데이트는 앱 메뉴의 「업데이트…」. 지우는 법과 자세한 설명: https://github.com/Jihun-s/local-meeting-scribe

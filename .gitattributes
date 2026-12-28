@@ -1,0 +1,15 @@
+# 글 파일은 어느 PC에서 받아도 LF다 (Git for Windows의 기본 설정은 받을 때 CRLF로 바꾼다: 셸 스크립트와 프롬프트가 깨진다)
+* text=auto eol=lf
+
+# 배치 파일만 CRLF (LF만 있으면 cmd.exe가 긴 파일에서 이름표를 놓칠 수 있다)
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# 글이 아닌 것
+*.icns binary
+*.png binary
+*.ico binary
+*.onnx binary
+*.zip binary
+*.gz binary
+*.dmg binary

@@ -1,0 +1,35 @@
+# Mac(Apple Silicon)용. mlx-whisper가 torch를 의존성으로 요구하지만 실행엔 쓰지 않아 뺐다.
+# 설치: ./install.sh   (pip에 --no-deps를 주지 않으면 torch가 다시 깔린다)
+anyio==4.16.0
+av==19.0.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+filelock==4.4.2
+flatbuffers==25.12.19
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore2==2.18.1
+httpx2==2.18.1
+huggingface_hub==2.6.0
+idna==3.21
+llvmlite==0.50.0
+mlx==0.32.5
+mlx-metal==0.32.5
+mlx-whisper==0.4.3
+more-itertools==11.2.1
+numba==0.68.1
+numpy==2.5.5
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.37.0
+PyYAML==6.0.4
+regex==2026.12.8
+requests==2.34.2
+scipy==1.18.1
+tiktoken==0.14.0
+tqdm==4.70.1
+truststore==0.10.5
+typing_extensions==4.16.0
+urllib3==2.8.0

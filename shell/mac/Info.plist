@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.local-meeting-scribe.app</string>
+	<key>CFBundleName</key>
+	<string>Meeting Scribe</string>
+	<key>CFBundleDisplayName</key>
+	<string>Meeting Scribe</string>
+	<key>CFBundleExecutable</key>
+	<string>MeetingScribe</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<!-- The version of this window shell, not of the program (that is the VERSION file). It stays at 1.0: changing this file changes the app, and macOS then forgets its recording permission. -->
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Jihun-s</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Records your microphone as a separate track of the meeting recording. The recording is saved on this Mac.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Records the sound of the meeting playing on this Mac. The recording is saved on this Mac.</string>
+</dict>
+</plist>

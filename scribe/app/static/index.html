@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Scribe</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <button id="bar-menu" type="button" aria-controls="side" aria-expanded="false"></button>
+    <a id="bar-home" href="#/">Meeting Scribe</a>
+    <button id="bar-rec" type="button" hidden></button>
+  </div>
+  <div id="bar-note" role="status" hidden><button type="button"></button></div>
+  <div id="shade"></div>
+  <aside id="side">
+    <button id="side-close" type="button">✕</button>
+    <a id="brand" href="#/">Meeting Scribe</a>
+    <div id="offline" role="alert" hidden></div>
+    <div id="record"></div>
+    <div id="import"></div>
+    <nav id="meetings"></nav>
+    <div id="model"></div>
+  </aside>
+  <main id="main">
+    <header id="head"></header>
+    <section id="screen" hidden>
+      <video id="video" muted playsinline preload="metadata"></video>
+      <span id="screen-note" role="status"></span>
+    </section>
+    <section id="panel"></section>
+    <footer id="player" hidden>
+      <button id="player-start" type="button" hidden></button>
+      <audio id="audio" controls preload="metadata" hidden></audio>
+      <span id="player-info" hidden></span>
+      <button id="player-screen" type="button" hidden></button>
+      <span id="player-note"></span>
+    </footer>
+  </main>
+  <select id="lang" hidden></select>
+</div>
+<script src="/static/text.ko.js"></script>
+<script src="/static/record.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

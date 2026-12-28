@@ -1,0 +1,6 @@
+# Example term list. Copy it to terms/<name>.txt and use it with --terms <name>.
+# UTF-8, one term per line. "#" starts a note. Empty lines are ignored.
+# After "=": wrong spellings that are replaced with the term.
+Kubernetes = クバネティス, クーベネティス
+ステージング
+C#

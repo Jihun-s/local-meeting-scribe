@@ -1,0 +1,65 @@
+# 녹화 대상을 고를 때 「회의로 보이는 창」을 앞에 올리는 규칙.
+# 맞추기만 할 뿐 스스로 녹화를 시작하지 않는다. 틀릴 수 있으므로 사람이 한 번 눌러 확인한다.
+#
+# 더하려면 데이터 폴더에 같은 이름(meeting_apps.toml)의 파일을 두고 같은 형식으로 적는다. 이 파일은 고치지 않는다.
+# 앱의 식별자는 터미널에서 볼 수 있다:  osascript -e 'id of app "앱 이름"'
+
+# 회의 앱: 앱의 식별자로 알아본다. 그 앱의 창은 모두 회의 창 후보가 된다.
+[[app]]
+bundle = "com.microsoft.teams2"        # Microsoft Teams
+[[app]]
+bundle = "com.microsoft.teams"         # Microsoft Teams (옛 판)
+[[app]]
+bundle = "us.zoom.xos"                 # Zoom
+[[app]]
+bundle = "Cisco-Systems.Spark"         # Webex
+[[app]]
+bundle = "com.cisco.webexmeetingsapp"  # Webex Meetings
+[[app]]
+bundle = "com.apple.FaceTime"          # FaceTime
+
+# 브라우저: 창 제목이 아래 [[title]] 가운데 하나와 맞을 때만 회의 창 후보가 된다.
+[[browser]]
+bundle = "com.google.Chrome"
+[[browser]]
+bundle = "com.apple.Safari"
+[[browser]]
+bundle = "com.microsoft.edgemac"
+[[browser]]
+bundle = "org.mozilla.firefox"
+[[browser]]
+bundle = "company.thebrowser.Browser"  # Arc
+[[browser]]
+bundle = "com.brave.Browser"
+
+# 브라우저 회의의 창 제목(정규식, 대소문자 구분 없음). 제목 형식은 서비스가 바꿀 수 있어 틀릴 수 있다.
+[[title]]
+pattern = '(^|[\s|])Meet\s[-–—]\s'     # Google Meet: "Meet - abc-defg-hij"
+[[title]]
+pattern = 'Microsoft Teams'            # Teams 웹
+[[title]]
+pattern = 'Zoom (Meeting|회의|ミーティング)'
+[[title]]
+pattern = 'Webex'
+
+# Windows: 앱의 식별자 자리에 실행 파일 이름을 소문자로 적는다. 작업 관리자의 「세부 정보」에서 볼 수 있다.
+[[app]]
+bundle = "ms-teams.exe"                # Microsoft Teams
+[[app]]
+bundle = "teams.exe"                   # Microsoft Teams (옛 판)
+[[app]]
+bundle = "zoom.exe"                    # Zoom
+[[app]]
+bundle = "webex.exe"                   # Webex
+[[app]]
+bundle = "ciscocollabhost.exe"         # Webex (회의 창)
+[[browser]]
+bundle = "chrome.exe"
+[[browser]]
+bundle = "msedge.exe"
+[[browser]]
+bundle = "firefox.exe"
+[[browser]]
+bundle = "brave.exe"
+[[browser]]
+bundle = "whale.exe"
