@@ -60,7 +60,7 @@ curl -fsSL <address> | SCRIBE_DIR=~/tools/scribe bash   # put the program in ano
 
 ## Download and double-click (DMG)
 
-This way needs no Terminal. `Meeting-Scribe-mac-arm64.dmg` holds only the app (about 0.3 MB). The app downloads the program and the models the first time it opens.
+This way needs no Terminal. `Meeting-Scribe-mac-arm64.dmg` is small (about 0.7 MB): it holds the app, a shortcut that opens the security settings, and a short note. The app downloads the program and the models the first time it opens.
 
 1. Open the DMG and double-click the app in its window. The window shows the steps as a picture.
 2. macOS blocks it once, because it is an unsigned app downloaded with a browser. Click “Done” → double-click “Open Security Settings” in the disk image window → “Open” (it opens System Settings → Privacy & Security) → “Security” at the bottom → “Open Anyway” → “Open Anyway” again → your login password. The button appears only after macOS has blocked the app, and is shown for about an hour: if it is missing, double-click the app once more.

@@ -36,9 +36,12 @@ There are two ways. Both install the same thing.
 
 1. Get `Meeting-Scribe-mac-arm64.dmg` from the [releases page](https://github.com/Jihun-s/local-meeting-scribe/releases/latest) and open it.
 2. Double-click “Meeting Scribe” in the window that opens. (The window shows these steps as a picture.)
-3. **macOS blocks it the first time**, because the app is not signed with a paid Apple developer certificate. Click “Done”, then go to
-   Double-click **“Open Security Settings”** in the disk image window and click “Open” (it opens System Settings → Privacy & Security) → “Security” at the bottom → **“Open Anyway”** → “Open Anyway” once more → your Mac password.
-   (The button appears only after macOS has blocked the app, and is shown for about an hour. If it is not there, double-click the app once more.)
+3. **macOS blocks it the first time**, because the app is not signed with a paid Apple developer certificate. To allow it:
+   1. Click “Done” in the warning.
+   2. In the disk image window, double-click **“Open Security Settings”** and click “Open”. System Settings opens at Privacy & Security.
+   3. Under “Security” at the bottom, click **“Open Anyway”**. When asked, click “Open Anyway” once more and enter your Mac password.
+
+   The button appears only after macOS has blocked the app, and is shown for about an hour. If it is not there, double-click the app once more.
 4. When the app opens, click 「설치 시작」 (Start installation). It downloads the program and the speech models (about 3.5 GB), puts the app in the Applications folder of your home folder (`~/Applications`) and reopens it from there, then guides you through the recording permissions. After that you can eject and delete the disk image.
    If an older version is installed, the button reads 「업데이트 시작」 (Start update). Your meetings, settings and downloaded models stay as they are.
 
@@ -79,7 +82,9 @@ The “Recording setup” screen appears.
 
 If you only want to transcribe files you already have, you need no permissions: use “Import file…”.
 
-Minutes need a language model (transcription and speaker separation do not). Choose one of these under Settings → “Model connections” in the app. If you already use one of them, choose that.
+### Choose a model for the minutes
+
+Transcription and speaker separation work as soon as the app is installed. Minutes also need an AI model that writes them. Choose one of these under Settings → “Model connections” in the app. If you already use one of them, choose that.
 
 | Choice | What you need |
 |---|---|
