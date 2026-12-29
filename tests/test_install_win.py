@@ -262,7 +262,7 @@ class SyncTest(Case):
         (self.src / "MANIFEST").unlink()
         code, _, err = self.go()
         self.assertEqual(code, 1)
-        self.assertIn("묶음이 아닙니다", err)
+        self.assertIn("설치 파일이 아닙니다", err)
         self.assertFalse(self.dst.exists())
 
     def test_a_bundle_with_a_file_missing_copies_nothing(self):
@@ -277,7 +277,7 @@ class SyncTest(Case):
         (self.dst / "thesis.docx").write_text("mine", encoding="utf-8")
         code, _, err = self.go()
         self.assertEqual(code, 1)
-        self.assertIn("다른 것이 든 폴더", err)
+        self.assertIn("다른 파일이 들어 있는 폴더", err)
         self.assertEqual(sorted(p.name for p in self.dst.iterdir()), ["thesis.docx"])
 
     def test_a_folder_that_only_holds_what_the_fetcher_put_there_is_fine(self):
@@ -297,7 +297,7 @@ class SyncTest(Case):
     def test_the_bundle_cannot_be_installed_onto_itself(self):
         code, _, err = self.go("--dir", str(self.src))
         self.assertEqual(code, 1)
-        self.assertIn("같은 자리", err)
+        self.assertIn("폴더가 같습니다", err)
 
 
 class VenvTest(Case):
@@ -357,7 +357,7 @@ class VenvTest(Case):
         with mock.patch.object(install, "run", mock.Mock(side_effect=error)), self.assertRaises(install.Stop) as stop:
             install.make_venv(self.dst)
         self.assertIn("보안 기능이 이 파일의 실행을 막았습니다", str(stop.exception))
-        self.assertIn("보안 설정은 그대로", str(stop.exception))
+        self.assertIn("보안 설정은 바꾸지 말고", str(stop.exception))
 
     def test_no_python_is_looked_for_on_the_pc(self):
         self.go()
@@ -541,7 +541,7 @@ class InstallTest(Case):
         self.world.fail.add("models")
         code, out, _ = self.go()
         self.assertEqual(code, 0)
-        self.assertIn("모델을 다 받지 못했습니다", out)
+        self.assertIn("모델을 모두 내려받지 못했습니다", out)
         self.assertTrue(self.link().is_file())
 
     def test_running_it_again_changes_nothing(self):
@@ -552,14 +552,14 @@ class InstallTest(Case):
         self.assertEqual(code, 0)
         self.assertEqual((len(self.world.did("-m", "venv")), len(self.world.did("pip", "install")), len(self.fetched)), calls)
         self.assertEqual(self.note(), note)
-        self.assertIn("있는 것을 씁니다", out)
-        self.assertIn("이미 깔려 있습니다", out)
+        self.assertIn("이미 있는 환경을 사용합니다", out)
+        self.assertIn("이미 설치되어 있습니다", out)
 
     def test_failed_packages_stop_before_the_shortcut(self):
         self.world.fail.add("pip")
         code, _, err = self.go()
         self.assertEqual(code, 1)
-        self.assertIn("패키지를 깔지 못했습니다", err)
+        self.assertIn("패키지를 설치하지 못했습니다", err)
         self.assertFalse(self.link().exists())
         self.assertFalse((self.tmp / "cfg" / install.APP / "install.json").exists())
         self.assertEqual(self.opened, [])
@@ -567,7 +567,7 @@ class InstallTest(Case):
     def test_an_unknown_option_is_refused_before_anything_is_done(self):
         code, _, err = self.go("--force")
         self.assertEqual(code, 2)
-        self.assertIn("모르는 옵션입니다: --force", err)
+        self.assertIn("알 수 없는 옵션입니다: --force", err)
         self.assertFalse(self.dst.exists())
         self.assertEqual(self.world.calls, [])
 
@@ -575,14 +575,14 @@ class InstallTest(Case):
         with mock.patch.object(fetch_webview2, "fetch", mock.Mock(side_effect=OSError("no network"))):
             code, out, _ = self.go()
         self.assertEqual(code, 0)
-        self.assertIn("알림 영역 아이콘과 브라우저", out)
+        self.assertIn("창 대신 브라우저로 열리고", out)
         self.assertTrue(self.link().is_file())
 
     def test_window_libraries_with_a_wrong_signature_are_not_kept(self):
         with mock.patch.object(fetch_webview2, "signed", lambda folder, *a: False):
             code, out, _ = self.go()
         self.assertEqual(code, 0)
-        self.assertIn("서명이 맞지 않아", out)
+        self.assertIn("서명이 올바르지 않아", out)
         self.assertFalse((self.dst / ".tools" / "webview2").exists())
 
     def test_window_libraries_stay_when_the_signature_could_not_be_asked(self):
@@ -592,7 +592,7 @@ class InstallTest(Case):
         self.assertEqual(code, 0)
         self.assertTrue((self.dst / ".tools" / "webview2" / "ok").is_file())
         self.assertIn("서명을 확인하지 못했습니다", out)
-        self.assertNotIn("브라우저로 열립니다", out)
+        self.assertNotIn("브라우저로 열리고", out)
 
 
 class RemoveTest(Case):
@@ -653,7 +653,7 @@ class RemoveTest(Case):
         (self.dst / ".git").mkdir()
         code, out, _ = self.remove("--yes")
         self.assertEqual(code, 0)
-        self.assertIn("git 저장소라서 두었습니다", out)
+        self.assertIn("git 저장소이므로 그대로 두었습니다", out)
         self.assertTrue((self.dst / "VERSION").is_file())
         self.assertFalse(self.link().exists())
 
@@ -707,7 +707,7 @@ class RemoveTest(Case):
                 self.assertEqual(self.go()[0], 0)
                 mine = self.leave("recordings/주간 회의.mp4", "scribe/메모.txt", "data/terms/a.txt", "my tool/__pycache__/x.pyc", "맨 위.txt")
                 _, out, _ = self.remove(answer="n")
-                self.assertIn(f"직접 넣은 파일이 있어 폴더는 남깁니다: {self.dst}", out.split("두는 것")[1])   # 묻기 전에 말한다
+                self.assertIn(f"직접 넣은 파일이 있어 폴더는 남깁니다: {self.dst}", out.split("남겨 둘 항목")[1])   # 묻기 전에 말한다
                 code, out, _ = self.remove("--yes", own=own)
                 self.assertEqual(code, uninstall.LEFT if own else 0)
                 self.assertIn(f"직접 넣은 파일이 있어 폴더를 남겼습니다: {self.dst}", out)
@@ -780,7 +780,7 @@ class RemoveTest(Case):
         with mock.patch.object(Path, "unlink", mock.Mock(side_effect=PermissionError)):
             code, out, _ = self.remove("--yes")
         self.assertEqual(code, 0)
-        self.assertIn("다 지우지 못했습니다", out)
+        self.assertIn("일부 파일을 지우지 못했습니다", out)
         self.assertNotIn("직접 넣은", out)
 
     def test_a_file_the_batch_file_will_not_remove_either_is_told(self):
@@ -793,7 +793,7 @@ class RemoveTest(Case):
         with mock.patch.object(Path, "unlink", unlink):
             code, out, _ = self.remove("--yes", own=self.dst)
         self.assertEqual(code, uninstall.LEFT)
-        self.assertIn("다 지우지 못했습니다", out)
+        self.assertIn("일부 파일을 지우지 못했습니다", out)
         self.assertNotIn("직접 넣은", out)
 
     def test_the_batch_file_removes_only_what_python_could_not_and_never_a_folder_with_something_in_it(self):
@@ -982,7 +982,7 @@ class GetScriptTest(unittest.TestCase):
         self.zip.write_bytes(self.zip.read_bytes() + b"x")
         code, said = self.get()
         self.assertEqual(code, 1, said)
-        self.assertIn("해시가 맞지 않습니다", said)
+        self.assertIn("체크섬이 맞지 않습니다", said)
         self.assertFalse((self.dst / "handed.json").exists())
         self.assertFalse((self.dst / ".incoming").exists())
 
@@ -990,7 +990,7 @@ class GetScriptTest(unittest.TestCase):
         self.env["SCRIBE_PACKAGE"] = str(self.tmp / "dl" / "nothing.zip")
         code, said = self.get()
         self.assertEqual(code, 1, said)
-        self.assertIn("받지 못했습니다", said)
+        self.assertIn("내려받지 못했습니다", said)
         self.assertIn("nothing.zip", said)
 
     def test_what_is_not_the_bundle_is_refused(self):
@@ -998,7 +998,7 @@ class GetScriptTest(unittest.TestCase):
         (self.tmp / "dl" / (make_release.NAME + ".sha256")).write_text(hashlib.sha256(self.zip.read_bytes()).hexdigest() + "\n", encoding="ascii")
         code, said = self.get()
         self.assertEqual(code, 1, said)
-        self.assertIn("묶음이 아닙니다", said)
+        self.assertIn("설치 파일이 아닙니다", said)
 
     def test_the_folder_can_be_chosen_and_running_it_again_updates(self):
         there = self.tmp / "my programs" / "scribe"
@@ -1018,7 +1018,7 @@ class GetScriptTest(unittest.TestCase):
         (self.dst / "thesis.docx").write_text("mine", encoding="utf-8")
         code, said = self.get()
         self.assertEqual(code, 1, said)
-        self.assertIn("다른 것이 든 폴더", said)
+        self.assertIn("다른 파일이 들어 있는 폴더", said)
         self.assertEqual([p.name for p in self.dst.iterdir()], ["thesis.docx"])
         (self.dst / "thesis.docx").unlink()
         (self.dst / ".git").mkdir()
@@ -1046,7 +1046,7 @@ class GetScriptTest(unittest.TestCase):
         self.env["SCRIBE_PYTHON_PACKAGE"] = str(fake)
         code, said = self.get()
         self.assertEqual(code, 1, said)
-        self.assertIn("해시가 맞지 않습니다", said)
+        self.assertIn("체크섬이 맞지 않습니다", said)
         self.assertFalse((self.dst / ".tools").exists())
         self.assertFalse((self.dst / "handed.json").exists())
         self.assertFalse((self.dst / ".incoming").exists())

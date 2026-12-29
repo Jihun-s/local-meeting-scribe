@@ -674,16 +674,16 @@ def pick_output(listing, wanted):
         return None, None
     if find({"inputs": listing["outputs"]}, wanted):
         return wanted, None
-    return None, "[PC 소리] 고른 스피커가 없어 기본 출력의 소리를 녹음합니다."
+    return None, "[PC 소리] 선택한 스피커가 없어 기본 스피커의 소리를 녹음합니다."
 
 
 class ScreenWatch:
     """찍던 창의 상태를 바뀔 때만 알린다: 사람이 읽는 줄과 기계가 읽는 @screen 줄. 끝낼지는 녹화를 시킨 쪽이 정한다.
     찍던 앱이 끝나도 그 창이 없어지므로 gone이다."""
 
-    SAID = {"hidden": "[화면] 창을 최소화해 그림이 멈춰 있습니다. 소리는 계속 녹음합니다. 창을 다시 열면 그림도 이어집니다.",
-            "on": "[화면] 창이 다시 보여 그림을 이어서 찍습니다.",
-            "gone": "[화면] 창이 닫혔습니다. 마지막 그림으로 이어 가고 소리는 계속 녹음합니다."}
+    SAID = {"hidden": "[화면] 창이 최소화되어 화면이 멈춰 있습니다. 소리는 계속 녹음합니다. 창을 다시 열면 화면도 이어서 녹화합니다.",
+            "on": "[화면] 창이 다시 보여 화면을 이어서 녹화합니다.",
+            "gone": "[화면] 창이 닫혔습니다. 화면은 마지막 모습으로 남고, 소리는 계속 녹음합니다."}
 
     def __init__(self):
         self.state = "on"
@@ -980,7 +980,7 @@ def capture(out, mic, levels, limit, fragment, video=None, device=None, inputs_f
         system.open(now)
         sources.append(system)
     except wasapi.Unavailable as e:
-        notes.append(f"[PC 소리] 소리를 내는 장치를 열지 못해 PC 소리 없이 녹화합니다. ({e})")
+        notes.append(f"[PC 소리] 출력 장치를 열지 못해 PC 소리 없이 녹화합니다. ({e})")
     watch = microphone = None
     if mic:
         watch = MicWatch(read_inputs(inputs_file) or NO_INPUTS, device, lambda: read_inputs(inputs_file))
@@ -996,13 +996,13 @@ def capture(out, mic, levels, limit, fragment, video=None, device=None, inputs_f
             if watch is not None:          # 기기가 하나도 없다: 지켜보는 쪽이 알린다(「마이크: 연결된 마이크가 없어 …」)
                 pass
             elif e.reason == "nodevice":
-                notes.append("[마이크] 녹음 장치가 없어 마이크 없이 녹화합니다. (이대로면 상대의 소리만 담깁니다)")
+                notes.append("[마이크] 녹음 장치가 없어 마이크 없이 녹화합니다. (이 상태로는 PC에서 나는 소리만 녹음됩니다)")
             elif e.reason == "denied":
                 notes.append(f"[마이크] 권한이 없어 마이크 없이 녹화합니다. ({SETTINGS})")
             else:
                 notes.append(f"[마이크] 마이크를 열지 못해 마이크 없이 녹화합니다. ({e})")
     if not sources and shot is None:
-        fail("소리를 잡을 장치가 없습니다: 소리를 내는 장치(스피커, 이어폰)도 녹음 장치도 열지 못했습니다.", code=2)
+        fail("녹음할 수 있는 장치가 없습니다. 출력 장치(스피커, 이어폰)와 마이크를 모두 열지 못했습니다.", code=2)
     for note in notes:
         say(note)
     kinds = [s.kind for s in sources]
@@ -1057,7 +1057,7 @@ def capture(out, mic, levels, limit, fragment, video=None, device=None, inputs_f
             if source is shot:
                 seen.look(shot.grabber)
             if source.changed() and getattr(source, "device", None) is None:   # 고정한 마이크가 돌아온 것은 MicWatch가 알린다
-                say(f"[장치 바뀜] {'PC 소리' if source.kind == 'system' else '마이크'}를 지금의 기본 장치로 다시 잡습니다.")
+                say(f"[장치 변경] {'PC 소리' if source.kind == 'system' else '마이크'}를 현재 기본 장치로 바꿔 계속 녹음합니다.")
         if others is not None:
             others.read(now)
         return blocks
@@ -1135,7 +1135,7 @@ def check():
     import wasapi
     has_output = wasapi.output()
     mic = {"granted": "쓸 수 있음", "denied": f"막혀 있음 ({SETTINGS})", "nodevice": "녹음 장치 없음"}[wasapi.microphone()]
-    say(f"[권한] PC 소리: {'쓸 수 있음 (Windows는 따로 묻지 않습니다)' if has_output else '소리를 내는 장치 없음'}")
+    say(f"[권한] PC 소리: {'쓸 수 있음 (Windows는 따로 묻지 않습니다)' if has_output else '출력 장치 없음'}")
     say(f"[권한] 마이크: {mic}")
     return 0 if has_output else 2
 
@@ -1172,7 +1172,7 @@ def main(argv):
         try:
             return kind(raw)
         except ValueError:
-            fail(f"{name} 뒤에는 숫자를 적습니다: {raw}", code=64)
+            fail(f"{name} 뒤에는 숫자를 입력하세요: {raw}", code=64)
 
     inputs_file, device, output = value("--inputs-file"), value("--mic-device"), value("--output-device")
     if flag("--listen"):
@@ -1220,12 +1220,12 @@ def main(argv):
         say(permissions_line())   # Windows에는 묻는 창이 없다. 지금 상태를 답한다
         return 0
     if any(value(name) is not None for name in ("--app", "--audio-app")):
-        fail("Windows판은 앱 하나의 화면이나 소리만 따로 담지 못합니다. 화면은 창(--window)이나 모니터(--display)를 고르고, 소리는 PC에서 나는 소리 전부를 담습니다.", code=64)
+        fail("Windows에서는 앱 하나의 화면이나 소리만 따로 녹화할 수 없습니다. 화면은 창(--window)이나 모니터(--display)를 지정하세요. 소리는 PC에서 나는 소리를 모두 녹음합니다.", code=64)
     video, display, window = flag("--video"), number("--display", int), number("--window", int)
     if display is not None and window is not None:
-        fail("--display 와 --window 가운데 하나만 고릅니다.", code=64)
+        fail("--display와 --window 중 하나만 지정하세요.", code=64)
     if (display is not None or window is not None) and not video:
-        fail("--display, --window 는 --video 와 함께 씁니다.", code=64)
+        fail("--display와 --window는 --video와 함께 지정하세요.", code=64)
 
     mic, levels, stop_on_eof, live = not flag("--no-mic"), flag("--levels"), flag("--stop-on-eof"), flag("--until-signal")
     silent_system = flag("--silent-system")                # 자체 시험에서 PC 소리를 무음으로

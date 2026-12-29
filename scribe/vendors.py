@@ -64,7 +64,7 @@ def _codex_off(exe):
     """끌 기능들. 셸을 끌 수 없는 판이면 쓰지 않는다"""
     known = known_features(exe)
     if "shell_tool" not in known:
-        raise Unavailable("이 PC의 Codex에서는 명령을 실행하는 기능을 끌 수 없어 쓰지 않습니다. Codex를 최신 버전으로 업데이트하세요.")
+        raise Unavailable("이 PC의 Codex에서는 명령을 실행하는 기능을 끌 수 없어 사용하지 않습니다. Codex를 최신 버전으로 업데이트하세요.")
     return [name for name in CODEX_OFF if name in known]
 
 
@@ -162,7 +162,7 @@ def conf(base, key, model, finder=None, workdir=None):
     cloud = VENDORS[key]
     model = model or cloud["default"]
     if model and (model not in cloud["models"] if cloud["models"] is not None else not _MODEL.fullmatch(model)):
-        raise Unavailable(f"모르는 {cloud['name']} 모델입니다: {model}")
+        raise Unavailable(f"알 수 없는 {cloud['name']} 모델입니다: {model}")
     exe, _ = (finder or find)(key)
     if not exe:
         raise Unavailable(words.vendor_missing(cloud["name"], cloud["command"]))

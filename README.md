@@ -79,7 +79,7 @@ The “Recording setup” screen appears.
   2. **Microphone**: click “Request access”. It is used to record your own voice. You can skip it.
   3. **Test recording, 5 seconds**: checks that audio is really being recorded.
 
-- **Windows**: there are no permissions to turn on. If the microphone is blocked in Windows settings, the app tells you and opens that settings page.
+- **Windows**: there are no permissions to turn on. If the microphone is blocked in Windows settings, the app tells you; choose “Open Settings” in the app to go to that settings page.
 
 If you only want to transcribe files you already have, you need no permissions. Choose the file with “Import file…”.
 
@@ -90,7 +90,7 @@ Transcription and speaker separation work as soon as the app is installed. Minut
 | Choice | What you need |
 |---|---|
 | **Ollama (recommended)** | Install [Ollama](https://ollama.com), then download the recommended model **`gemma4:12b`** (about 8 GB) from the app |
-| Claude, Codex | The Claude or Codex command-line tool, installed and signed in on this computer |
+| Claude, Codex | The Claude or Codex command-line tool, installed and signed in on this computer. On Windows, the Claude or Codex desktop app works too |
 | A service with an API key | An API key for OpenAI, Claude, Gemini or Grok |
 | OpenAI-compatible server | The address of a server such as LM Studio or llama.cpp |
 
@@ -98,7 +98,7 @@ Details: [Minutes and models](docs/minutes.md).
 
 ### Update and uninstall
 
-Updating keeps your settings, data, recordings and models. Uninstalling removes only the program and the app. Your data, recordings and models are kept, and the uninstaller tells you which folders they are in.
+Updating keeps your settings, data, recordings and models. Uninstalling removes only the program and the app. Your settings, data, recordings, models and saved API keys are kept, and the uninstaller tells you where the folders are. To remove the settings as well, add `--all` to the uninstall command.
 
 | | Mac | Windows |
 |---|---|---|
@@ -115,7 +115,7 @@ If a new version changes the Mac app itself, macOS may ask you to turn the recor
 - **Can I use OpenAI, Grok or another service with an API key?** Yes. In Settings, choose “A service with an API key”, pick OpenAI, Claude, Gemini or Grok, and paste a key you created there. The key is kept in your computer’s password store, and the service bills you for what you use. See [docs/minutes.md](docs/minutes.md).
 - **I want to read the script before running it.** Mac: `curl -fsSL <the address above> -o get.sh`, read it, then `bash get.sh`. Windows: download `get.ps1` from the releases page and read it.
 - **(Mac) Meeting Scribe is not in the permission list.** Use “Show app in Finder” on the setup screen, then add it with the `+` under the list or drag it in.
-- **(Mac) It is turned on but still shows “Not working”.** This can happen after an update or a reinstall changed the app. Switching it off and on again does not help. Select Meeting Scribe in the list and remove it with the “−” button, add it and turn it on again, then quit the app and reopen it.
+- **(Mac) It is turned on but still shows “Not working”.** This can happen after an update or a reinstall changed the app: the old permission record is left behind. Switching it off and on again does not help. On the “Recording setup” screen, click “Turn on” once; a “Clear the old record and ask again” button then appears. Click it, turn Meeting Scribe on again as the screen says, then quit the app and reopen it.
 - **I found a problem.** Open an issue on this repository. Issues are public, so do not paste meeting content or keys. Report a security problem privately: the repository’s Security tab → “Report a vulnerability”.
 
 More: [Mac](docs/install.md#troubleshooting) · [Windows](docs/install-windows.md#troubleshooting).

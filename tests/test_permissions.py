@@ -88,6 +88,96 @@ class AppNameTest(unittest.TestCase):
         self.assertIsNone(permissions.host_app(400, lookup={}.get))
 
 
+class ForgetTest(unittest.TestCase):
+    """이전 권한 기록 지우기: 앱을 업데이트한 뒤 목록에는 켜져 있는데 「안 됨」인 Mac을 사용자가 앱 안에서 풀 수 있게 한다.
+
+    실제 tccutil은 돌리지 않는다(가짜로 바꿔 끼운다).
+    """
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="scribe-forget-"))
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        p = mock.patch.object(words, "SYSTEM", "mac")
+        p.start()
+        self.addCleanup(p.stop)
+
+    def app(self, identifier="io.example.scribe", name="Meeting Scribe.app"):
+        import plistlib
+        app = self.dir / name
+        (app / "Contents").mkdir(parents=True, exist_ok=True)
+        (app / "Contents" / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": identifier} if identifier is not None else {}))
+        return str(app)
+
+    def run_with(self, code=0):
+        ran = []
+
+        def run(command, **kwargs):
+            ran.append((command, kwargs))
+            return subprocess.CompletedProcess(command, code, "", "")
+        return ran, mock.patch.object(permissions.subprocess, "run", run)
+
+    def test_the_identifier_is_read_from_the_app_itself(self):
+        self.assertEqual(permissions.bundle_id(self.app()), "io.example.scribe")
+
+    def test_an_app_that_does_not_say_who_it_is_has_no_identifier(self):
+        self.assertIsNone(permissions.bundle_id(self.app(identifier=None)))
+        self.assertIsNone(permissions.bundle_id(str(self.dir / "없는.app")))
+        self.assertIsNone(permissions.bundle_id(None))
+        broken = self.dir / "Broken.app" / "Contents"
+        broken.mkdir(parents=True)
+        (broken / "Info.plist").write_text("plist가 아니다", encoding="utf-8")
+        self.assertIsNone(permissions.bundle_id(str(broken.parent)))
+
+    def test_an_identifier_with_anything_but_plain_letters_is_not_used(self):
+        for bad in ("io.example scribe", "io.example;rm", "-rf", "io/example", ""):
+            self.assertIsNone(permissions.bundle_id(self.app(identifier=bad)), bad)
+
+    def test_only_that_apps_screen_recording_record_is_reset(self):
+        ran, patched = self.run_with()
+        with patched:
+            self.assertIs(permissions.forget("screen", self.app()), True)
+        self.assertEqual([c for c, _ in ran], [["/usr/bin/tccutil", "reset", "ScreenCapture", "io.example.scribe"]])
+        self.assertNotIn("shell", ran[0][1])   # 셸을 거치지 않는다
+
+    def test_the_app_that_runs_this_is_the_one_by_default(self):
+        ran, patched = self.run_with()
+        with patched, mock.patch.object(permissions, "host_app_path", lambda *a, **k: self.app("io.example.host")):
+            self.assertIs(permissions.forget("screen"), True)
+        self.assertEqual(ran[0][0][-1], "io.example.host")
+
+    def test_nothing_runs_for_another_permission_or_an_unknown_app(self):
+        ran, patched = self.run_with()
+        with patched:
+            self.assertIs(permissions.forget("mic", self.app()), False)        # 마이크는 macOS가 묻는 창으로 풀린다
+            self.assertIs(permissions.forget("camera", self.app()), False)
+            self.assertIs(permissions.forget("screen", self.app(identifier=None)), False)
+            with mock.patch.object(permissions, "host_app_path", lambda *a, **k: None):
+                self.assertIs(permissions.forget("screen"), False)
+        self.assertEqual(ran, [])
+
+    def test_nothing_runs_on_windows(self):
+        ran, patched = self.run_with()
+        with patched, mock.patch.object(words, "SYSTEM", "win"):
+            self.assertIs(permissions.forget("screen", self.app()), False)
+        self.assertEqual(ran, [])
+
+    def test_a_reset_that_fails_is_reported(self):
+        ran, patched = self.run_with(code=1)
+        with patched:
+            self.assertIs(permissions.forget("screen", self.app()), False)
+        self.assertEqual(len(ran), 1)
+
+        def missing(command, **kwargs):
+            raise FileNotFoundError(command[0])
+        with mock.patch.object(permissions.subprocess, "run", missing):
+            self.assertIs(permissions.forget("screen", self.app()), False)
+
+        def slow(command, **kwargs):
+            raise subprocess.TimeoutExpired(command, 1)
+        with mock.patch.object(permissions.subprocess, "run", slow):
+            self.assertIs(permissions.forget("screen", self.app()), False)
+
+
 class StatusLineTest(unittest.TestCase):
     def test_reads_the_recorders_one_line_answer(self):
         self.assertEqual(permissions.parse("screen=granted mic=unasked\n"), {"screen": "granted", "mic": "unasked"})

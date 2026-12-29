@@ -56,9 +56,9 @@ def cmd_init(a):
 def cmd_locations(a):
     if not a.mode:
         now = relocate.current()
-        fixed = f"  (환경 변수 {home.ENV}로 정해져 있다)" if now["data"]["fixed"] else ""
+        fixed = f"  (환경 변수 {home.ENV}로 지정돼 있습니다)" if now["data"]["fixed"] else ""
         print(f"[데이터 폴더] {now['data']['dir']}{fixed}\n  용어 마스터, 화자 목소리, 공통 설정")
-        print(f"[회의 보관함] {now['library']['dir'] or '(정하지 않음: 녹화 폴더에 회의마다 폴더를 하나씩 둔다)'}\n  회의별 글자 결과")
+        print(f"[회의 보관함] {now['library']['dir'] or '(지정하지 않음: 녹화 폴더에 회의마다 폴더를 하나씩 만듭니다)'}\n  회의별 텍스트 결과")
         print(f"[녹화 폴더] {now['recording']['dir']}\n  녹화 원본" + "".join(f"\n  더 찾아보는 곳: {p}" for p in now["recording"]["search"]))
         print(f"  바꾸려면: {words.tool('scribe')} locations move|use <data|library|recording> <새 폴더>")
         return 0
@@ -284,7 +284,7 @@ def cmd_terms_accept(a):
         print("쉼표 목록에는 반영할 수 없습니다. --terms 에 이름이나 파일 경로를 주세요.")
         return 1
     if os.name == "nt" and ":" in path.name:   # 「:」 뒤는 다른 스트림으로 읽힌다
-        print(f"용어 마스터 이름으로 쓸 수 없습니다: {a.terms}")
+        print(f"용어 마스터 이름으로 사용할 수 없습니다: {a.terms}")
         return 1
     try:
         accepted, rejected = proposals.parse(Path(a.file).read_text(encoding="utf-8-sig"))

@@ -30,7 +30,7 @@ APP_ID = "io.github.local-meeting-scribe.app"   # 작업 표시줄이 보는 앱
 KEEP = (".venv", ".tools", ".incoming")   # 프로그램 폴더에서 설치가 만든 것. 묶음의 목록이 건드리지 못한다
 OURS = (*KEEP, "Cache")   # 이것만 든 폴더는 빈 폴더로 본다 (Cache: 앱이 기본 프로그램 폴더 안에 두는 캐시)
 CHECK = ("numpy", "av", "ctranslate2", "onnxruntime", "tokenizers", "faster_whisper")
-USAGE = "쓰는 법: install.py [--from <묶음 폴더>] [--dir <프로그램 폴더>] [--no-models] [--no-open] [--desktop]"
+USAGE = "사용법: install.py [--from <설치 파일 폴더>] [--dir <프로그램 폴더>] [--no-models] [--no-open] [--desktop]"
 
 # WScript.Shell로 적지 않는다: 경로를 Windows의 코드 페이지로 바꿔 적어, 거기에 없는 글자(일본어 Windows의 한글 사용자 이름 등)가 들면 만들지 못한다.
 # 탐색기의 개체(Shell.Application)는 글자를 그대로 적는다. 다만 이미 있는 파일만 열 수 있어 빈 파일을 먼저 놓는다.
@@ -122,7 +122,7 @@ def blocked(error):
     return getattr(error, "winerror", None) == 4551 or "Application Control" in str(error)
 
 
-BLOCKED = "Windows의 보안 기능이 이 파일의 실행을 막았습니다. 보안 설정은 그대로 두고, 이 화면의 글을 만든 사람에게 알려 주세요."
+BLOCKED = "Windows의 보안 기능이 이 파일의 실행을 막았습니다. 보안 설정은 바꾸지 말고, 이 화면의 내용을 개발자에게 알려 주세요."
 
 
 # ---- 자리
@@ -172,17 +172,17 @@ def is_program(folder):
 def check_bundle(src):
     src = Path(src)
     if not (is_program(src) and (src / "MANIFEST").is_file() and (src / "tools" / "win" / "install.py").is_file()):
-        raise Stop(f"받은 것이 이 프로그램의 Windows 묶음이 아닙니다: {src}")
+        raise Stop(f"내려받은 파일이 이 프로그램의 Windows용 설치 파일이 아닙니다: {src}")
 
 
 def check_target(folder):
     folder = Path(folder)
     if (folder / ".git").exists():
-        raise Stop(f"이 폴더는 git 저장소입니다: {folder}\n  저장소에서는 설치하지 않습니다. 업데이트는 git pull 로 합니다.")
+        raise Stop(f"이 폴더는 git 저장소입니다: {folder}\n  git 저장소에는 설치하지 않습니다. 업데이트하려면 git pull을 실행하세요.")
     if folder.is_file():
         raise Stop(f"폴더가 아니라 파일입니다: {folder}")
     if folder.is_dir() and not is_program(folder) and any(p.name not in OURS for p in folder.iterdir()):
-        raise Stop(f"다른 것이 든 폴더입니다: {folder}\n  빈 폴더나 이 프로그램이 깔린 폴더를 고르세요(SCRIBE_DIR).")
+        raise Stop(f"다른 파일이 들어 있는 폴더입니다: {folder}\n  빈 폴더나 이 프로그램이 이미 설치된 폴더를 지정하세요(SCRIBE_DIR).")
 
 
 def names(manifest):
@@ -226,12 +226,12 @@ def sync(src, dst):
     src, dst = Path(src), Path(dst)
     new, old = names(src / "MANIFEST"), names(dst / "MANIFEST")
     if not new:
-        raise Stop("묶음의 파일 목록(MANIFEST)이 비었습니다.")
+        raise Stop("설치 파일의 목록(MANIFEST)이 비어 있습니다.")
     for name in new:
         if not (src / name).is_file():
-            raise Stop(f"묶음에 있어야 할 파일이 없습니다: {name}")
+            raise Stop(f"설치에 필요한 파일이 빠져 있습니다: {name}")
         if link := through_link(dst, name):   # 거기에 놓으면 폴더 밖에 있는 사용자의 파일을 덮어쓴다
-            raise Stop(f"프로그램 폴더 안의 폴더가 다른 곳으로 이어져 있어(링크) 설치하지 않았습니다: {link}\n  그 링크를 지운 뒤 다시 하세요. 링크가 가리키는 폴더의 파일은 건드리지 않았습니다.")
+            raise Stop(f"프로그램 폴더 안에 다른 위치로 연결된 링크가 있어 설치하지 않았습니다: {link}\n  이 링크를 지운 뒤 다시 설치하세요. 링크가 가리키는 폴더의 파일은 그대로 두었습니다.")
     dst.mkdir(parents=True, exist_ok=True)
     for name in new:
         target = dst / name
@@ -239,7 +239,7 @@ def sync(src, dst):
         try:
             shutil.copyfile(src / name, target)
         except OSError as e:
-            raise Stop(f"파일을 놓지 못했습니다: {target}\n  {e}\n  앱이 켜져 있으면 끄고 다시 하세요.")
+            raise Stop(f"파일을 저장하지 못했습니다: {target}\n  {e}\n  앱이 켜져 있으면 종료한 뒤 다시 설치하세요.")
     gone = 0
     for name in sorted(set(old) - set(new)):
         if through_link(dst, name):
@@ -311,18 +311,18 @@ def packages(folder):
     except OSError:
         fresh = True
     if fresh:
-        say("  패키지를 확인하고 없는 것을 받습니다 (처음이면 약 1.4GB, 몇 분 걸립니다)")
+        say("  필요한 패키지를 확인하고 없는 것을 내려받습니다 (처음 설치할 때는 약 1.4GB이며 몇 분 걸립니다)")
         cmd = [py, "-I", "-X", "utf8", "-m", "pip", "install", "--no-deps", "--disable-pip-version-check", "-r", wanted]
         cache = None if os.environ.get("PIP_CACHE_DIR") else folder / ".tools" / "pip-cache"
         try:
             done = run(cmd + (["--cache-dir", cache] if cache else []))
         except OSError as e:
-            raise Stop(f"패키지를 깔지 못했습니다: {py}\n  " + (BLOCKED if blocked(e) else str(e)))
+            raise Stop(f"패키지를 설치하지 못했습니다: {py}\n  " + (BLOCKED if blocked(e) else str(e)))
         finally:
             if cache:
                 shutil.rmtree(cache, ignore_errors=True)
         if done.returncode:
-            raise Stop("패키지를 깔지 못했습니다. 인터넷 연결을 확인하고 설치를 다시 돌리세요(받은 것부터 이어서 합니다).")
+            raise Stop("패키지를 설치하지 못했습니다. 인터넷 연결을 확인하고 설치 명령을 다시 실행하세요(이미 받은 것에 이어서 진행합니다).")
     for name in CHECK:
         for attempt in range(TRIES):
             try:
@@ -336,10 +336,10 @@ def packages(folder):
             if attempt + 1 < TRIES:
                 pause(3)
         else:
-            again = "설치를 다시 돌려 보세요."
+            again = "설치 명령을 다시 실행해 보세요."
             if "DLL load failed" in why:   # 런타임이 있어도 너무 오래된 것이면 이렇게 된다
-                again += f" 그래도 같으면 Microsoft Visual C++ 재배포 가능 패키지를 새로 설치하세요: {RUNTIME_URL}"
-            raise Stop(f"패키지 {name} 이(가) 이 PC에서 돌지 않습니다.\n  {why}\n  " + (BLOCKED if code == 3 else again))
+                again += f" 그래도 해결되지 않으면 Microsoft Visual C++ 재배포 가능 패키지를 다시 설치하세요: {RUNTIME_URL}"
+            raise Stop(f"패키지 {name}을(를) 이 PC에서 실행할 수 없습니다.\n  {why}\n  " + (BLOCKED if code == 3 else again))
     if fresh:
         mark.write_text(digest + "\n", encoding="utf-8")
     return fresh
@@ -354,14 +354,14 @@ def webview2(folder):
             fetch_webview2.fetch(target)
         signed = fetch_webview2.signed(target)
         if signed is None:   # 나쁜 것이 아니라 묻지 못한 것이다. 받을 때 해시를 견줬으므로 지우지 않는다
-            say("  WebView2 파일의 서명을 확인하지 못했습니다. 파일은 그대로 씁니다.")
+            say("  WebView2 파일의 서명을 확인하지 못했습니다. 내려받을 때 체크섬을 확인한 파일이므로 그대로 사용합니다.")
         if signed is not False:
             return True
         shutil.rmtree(target, ignore_errors=True)
-        say("  받은 WebView2 파일의 서명이 맞지 않아 쓰지 않습니다.")
+        say("  내려받은 WebView2 파일의 서명이 올바르지 않아 사용하지 않습니다.")
     except Exception as e:   # 받기·풀기·확인 어디서 실패해도 설치를 멈출 일은 아니다
-        say(f"  WebView2 파일을 받지 못했습니다: {e}")
-    say("  앱은 창 대신 알림 영역 아이콘과 브라우저로 열립니다. 설치를 다시 돌리면 다시 받습니다.")
+        say(f"  WebView2 파일을 내려받지 못했습니다: {e}")
+    say("  앱은 창 대신 브라우저로 열리고, 알림 영역에 아이콘이 생깁니다. 설치 명령을 다시 실행하면 이 파일을 다시 내려받습니다.")
     return False
 
 
@@ -371,12 +371,12 @@ def models(folder):
     try:
         if run(cli + ["--check"], env=env).returncode == 0:
             return True
-        say("  없는 모델을 받습니다 (위에 적힌 크기. 받는 동안 기다립니다)")
+        say("  필요한 모델을 내려받습니다. 크기는 위에 표시되어 있으며, 시간이 걸릴 수 있습니다.")
         if run(cli, env=env).returncode == 0:
             return True
     except OSError as e:
         say(f"  {e}")
-    say("  모델을 다 받지 못했습니다. 처음 받아쓸 때 다시 받습니다.")
+    say("  모델을 모두 내려받지 못했습니다. 처음 받아쓰기를 할 때 다시 내려받습니다.")
     return False
 
 
@@ -504,7 +504,7 @@ def options(argv):
         elif a == "--open":   # 0.4.6까지는 이것을 줘야 열었다. 그 판의 앱이 업데이트할 때 주므로 받아 준다
             pass
         else:
-            raise Stop(f"모르는 옵션입니다: {a}\n{USAGE}", code=2)
+            raise Stop(f"알 수 없는 옵션입니다: {a}\n{USAGE}", code=2)
     return out
 
 
@@ -512,32 +512,32 @@ def install(opt, env=None):
     src, dst = Path(opt["from"]).resolve(), Path(opt["dir"] or program_dir(env)).resolve()
     check_bundle(src)
     if _same(src, dst):
-        raise Stop(f"받은 묶음과 프로그램 폴더가 같은 자리입니다: {dst}")
+        raise Stop(f"설치 파일이 있는 폴더와 프로그램을 설치할 폴더가 같습니다: {dst}")
     check_target(dst)
     if runtime_missing():   # 없으면 1.4GB를 받은 뒤에야 패키지가 돌지 않는다. 받기 전에 알린다
         raise Stop("이 PC에 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없습니다.\n"
-                   f"  아래 주소에서 받아 설치한 뒤 설치를 다시 실행하세요. Windows가 관리자 권한을 묻습니다.\n  {RUNTIME_URL}")
+                   f"  아래 주소에서 내려받아 설치한 뒤 이 프로그램의 설치 명령을 다시 실행하세요. 재배포 가능 패키지를 설치할 때는 관리자 권한이 필요합니다.\n  {RUNTIME_URL}")
 
     say(f"[설치] 1/6 프로그램 → {dst}")
     copied, gone = sync(src, dst)
-    say(f"  파일 {copied}개" + (f" (쓰지 않게 된 것 {gone}개를 지웠습니다)" if gone else ""))
+    say(f"  파일 {copied}개" + (f" (더 이상 쓰지 않는 파일 {gone}개는 지웠습니다)" if gone else ""))
     if any(marked(dst / name) for name in names(dst / "MANIFEST") if name.endswith((".cmd", ".ps1", ".pyw"))):
-        say("  받은 파일에 Windows의 「웹에서 받음」 표시가 붙어 있습니다(지우지 않았습니다). *.cmd를 열 때 Windows가 한 번 물을 수 있습니다.")
+        say("  내려받은 파일에 Windows가 붙인 「웹에서 받음」 표시가 있습니다. 표시는 지우지 않았습니다. *.cmd 파일을 열 때 Windows가 열어도 되는지 물을 수 있습니다.")
 
     say("[설치] 2/6 Python 환경")
-    say("  새로 만들었습니다" if make_venv(dst) else "  있는 것을 씁니다")
+    say("  새로 만들었습니다" if make_venv(dst) else "  이미 있는 환경을 사용합니다")
 
     say("[설치] 3/6 패키지")
-    say("  깔았습니다" if packages(dst) else "  이미 깔려 있습니다")
+    say("  설치했습니다" if packages(dst) else "  이미 설치되어 있습니다")
 
-    say("[설치] 4/6 앱 창에 쓰는 파일 (WebView2)")
+    say("[설치] 4/6 앱 창에 필요한 파일 (WebView2)")
     webview2(dst)
 
     say("[설치] 5/6 모델")
     if opt["models"]:
         models(dst)
     else:
-        say("  건너뜁니다 (--no-models). 처음 받아쓸 때 받습니다.")
+        say("  건너뜁니다 (--no-models). 처음 받아쓰기를 할 때 내려받습니다.")
 
     say("[설치] 6/6 바로 가기")
     links, notes = shortcuts(dst, desktop=opt["desktop"], env=env)
@@ -548,9 +548,9 @@ def install(opt, env=None):
     say()
     say("설치가 끝났습니다.")
     if links:
-        say(f"  여는 법: 시작 메뉴에서 「{TITLE}」")
+        say(f"  앱 열기: 시작 메뉴에서 「{TITLE}」")
     say(f"  명령으로 열기: & \"{dst / 'scribe.cmd'}\" app")   # &: PowerShell에서 따옴표로 묶은 경로를 실행하려면 있어야 한다
-    say(f"  지우기: & \"{dst / 'uninstall.cmd'}\"")
+    say(f"  제거: & \"{dst / 'uninstall.cmd'}\"")
     if opt["open"]:
         say("  앱을 엽니다.")
         try:
@@ -567,7 +567,7 @@ def main(argv=None):
     try:
         return install(options(sys.argv[1:] if argv is None else argv))
     except Stop as e:
-        print(f"[설치] 멈춥니다: {e}", file=sys.stderr, flush=True)
+        print(f"[설치] 중단했습니다: {e}", file=sys.stderr, flush=True)
         return e.code
 
 

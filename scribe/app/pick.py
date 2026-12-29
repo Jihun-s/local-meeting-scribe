@@ -55,16 +55,16 @@ def files(extensions):
     if kind == "mac":
         return _ask_mac(extensions)
     if kind != "win":
-        raise Unavailable("이 PC에서는 파일 고르기 창을 띄울 수 없습니다. 파일의 전체 경로를 적어 주세요.")
+        raise Unavailable("이 PC에서는 파일 선택 창을 열 수 없습니다. 파일의 전체 경로를 입력해 주세요.")
     owner = foreground()
     try:
         done = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), str(owner), *extensions], capture_output=True,
                               stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if done.returncode != 0:
-            raise Unavailable("파일 고르기 창을 띄우지 못했습니다. 파일의 전체 경로를 적어 주세요.")
+            raise Unavailable("파일 선택 창을 열지 못했습니다. 파일의 전체 경로를 입력해 주세요.")
         return [str(p) for p in json.loads(done.stdout.decode("utf-8"))]
     except (OSError, ValueError) as e:
-        raise Unavailable(f"파일 고르기 창을 띄우지 못했습니다. ({type(e).__name__})") from e
+        raise Unavailable(f"파일 선택 창을 열지 못했습니다. ({type(e).__name__})") from e
     finally:
         wake(owner)
 
@@ -94,13 +94,13 @@ def _ask_mac(extensions):
         if done.returncode != 0:
             if _CANCELLED in (done.stderr or b""):
                 return []
-            raise Unavailable("파일 고르기 창을 띄우지 못했습니다. 파일의 전체 경로를 적어 주세요.")
+            raise Unavailable("파일 선택 창을 열지 못했습니다. 파일의 전체 경로를 입력해 주세요.")
         chosen = json.loads(done.stdout.decode("utf-8"))
         if not isinstance(chosen, list):
             raise ValueError("목록이 아니다")
         return [str(p) for p in chosen]
     except (OSError, ValueError) as e:
-        raise Unavailable(f"파일 고르기 창을 띄우지 못했습니다. ({type(e).__name__})") from e
+        raise Unavailable(f"파일 선택 창을 열지 못했습니다. ({type(e).__name__})") from e
 
 
 def foreground():

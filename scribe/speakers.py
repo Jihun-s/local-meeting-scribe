@@ -47,7 +47,7 @@ def match(clusters, people, threshold=THRESHOLD, margin=MARGIN):
 def check_name(name):
     name = (name or "").strip()
     if not name or re.search(r"[=,\n#]", name):
-        raise ValueError(f"이름으로 쓸 수 없습니다: {name!r} (비어 있거나 = , # 이 들어 있음)")
+        raise ValueError(f"이름으로 사용할 수 없습니다: {name!r} (비어 있거나 = , # 이 들어 있음)")
     return name
 
 

@@ -79,7 +79,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
   2. **麦克风**：点击“请求权限”。用于录制你自己的声音。可以跳过。
   3. **5 秒测试录音**：确认声音能否正常录下来。
 
-- **Windows**：没有需要开启的权限。如果麦克风在 Windows 设置中被禁用，应用会提示你，并打开相应的设置页面。
+- **Windows**：没有需要开启的权限。如果麦克风在 Windows 设置中被禁用，应用会提示你。点击应用中的“打开设置”，即可打开相应的设置页面。
 
 如果只是转写已有的文件，则不需要任何权限。用“导入文件…”选择文件即可。
 
@@ -90,7 +90,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 | 选项 | 需要准备 |
 |---|---|
 | **Ollama（推荐）** | 安装 [Ollama](https://ollama.com)，然后在应用中下载推荐模型 **`gemma4:12b`**（约 8GB） |
-| Claude、Codex | 已在这台电脑上安装并登录的 Claude 或 Codex 命令行工具 |
+| Claude、Codex | 已在这台电脑上安装并登录的 Claude 或 Codex 命令行工具。在 Windows 上，也可以使用 Claude 或 Codex 桌面应用 |
 | 使用 API 密钥的服务 | OpenAI、Claude、Gemini、Grok 其中之一的 API 密钥 |
 | OpenAI 兼容服务器 | LM Studio、llama.cpp 等服务器的地址 |
 
@@ -98,7 +98,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 
 ### 更新与卸载
 
-更新后，设置、数据、录制文件和模型都会保留。卸载只会删除程序和应用。数据、录制文件和模型会保留下来，并告诉你它们在哪个文件夹。
+更新后，设置、数据、录制文件和模型都会保留。卸载只会删除程序和应用。设置、数据、录制文件、模型和已保存的 API 密钥都会保留下来，并告诉你这些文件夹的位置。如果连设置也要删除，请在卸载命令后加上 `--all`。
 
 | | Mac | Windows |
 |---|---|---|
@@ -115,7 +115,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 - **能用 OpenAI、Grok 这类需要 API 密钥的服务吗？** 可以。在设置中选择“使用 API 密钥的服务”，再从 OpenAI、Claude、Gemini、Grok 中选择一个，然后粘贴你在该服务创建的密钥。密钥保存在这台电脑的密码管理功能中，费用由该服务的公司按实际用量收取。[详细说明](docs/minutes.md)（英文）
 - **我想先看一下安装脚本。** 在 Mac 上，用 `curl -fsSL <上面的地址> -o get.sh` 下载并查看内容，然后用 `bash get.sh` 运行。在 Windows 上，请从发布页面下载 `get.ps1` 查看。
 - **（Mac）权限列表里没有 Meeting Scribe。** 在“录制准备”界面点击“在访达中显示应用”，然后用权限列表下方的 `+` 添加应用，或把应用拖进列表。
-- **（Mac）已经开启了权限，却仍显示“未通过”。** 更新或重新安装改动了应用之后，可能出现这种情况。只把开关关掉再打开是不行的。请在列表中选中 Meeting Scribe，用“−”按钮移除，重新添加并开启，然后退出应用再重新打开。
+- **（Mac）已经开启了权限，却仍显示“未通过”。** 更新或重新安装改动了应用之后，旧的权限记录可能会残留，导致这种情况。只把开关关掉再打开是不行的。请在“录制准备”页面点击一次“前往开启”，随后会出现“清除旧的权限记录并重新请求”按钮。点击该按钮，按提示重新开启 Meeting Scribe，然后退出应用再重新打开。
 - **我发现了问题。** 请在本仓库提交 issue。issue 是公开的，请不要写入会议内容或密钥。安全问题请通过仓库的 Security 标签页 →“Report a vulnerability”私下报告。
 
 其他问题（英文）：[Mac](docs/install.md#troubleshooting) · [Windows](docs/install-windows.md#troubleshooting)

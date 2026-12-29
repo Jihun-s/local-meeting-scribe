@@ -79,7 +79,7 @@ find_python() {
       print -r -- "$p"
       return 0
     fi
-    print -u2 -- "PYTHON=$PYTHON 은(는) 쓸 수 없습니다. Apple Silicon용(arm64) Python ${SCRIBE_PYTHONS[-1]}~${SCRIBE_PYTHONS[1]} 이 필요합니다."
+    print -u2 -- "PYTHON=$PYTHON 은(는) 사용할 수 없습니다. Apple Silicon용(arm64) Python ${SCRIBE_PYTHONS[-1]}~${SCRIBE_PYTHONS[1]} 이 필요합니다."
     return 2
   fi
   for c in ${SCRIBE_PYTHONS/#/python} python3; do
@@ -121,11 +121,11 @@ make_venv() {
   fi
   local uv="$dir/.tools/uv/uv"
   if [[ ! -x "$uv" ]]; then
-    print -u2 -- "[설치] 쓸 수 있는 Python이 없어, uv(파이썬 설치 도구)와 Python ${SCRIBE_UV_PYTHON}을 프로그램 폴더 안에 받습니다: $dir/.tools"
+    print -u2 -- "[설치] 사용할 수 있는 Python이 없어, uv(파이썬 설치 도구)와 Python ${SCRIBE_UV_PYTHON}을 프로그램 폴더 안에 내려받습니다: $dir/.tools"
     mkdir -p "$dir/.tools/uv"
     if ! curl -LsSf "${SCRIBE_UV_INSTALLER:-https://astral.sh/uv/$SCRIBE_UV/install.sh}" | env UV_UNMANAGED_INSTALL="$dir/.tools/uv" sh >&2 || [[ ! -x "$uv" ]]; then
       rm -rf -- "$dir/.tools/uv"
-      print -u2 -- "uv를 받지 못했습니다. 네트워크를 확인하거나, Python을 직접 설치한 뒤 다시 실행하세요 (brew install python@${SCRIBE_UV_PYTHON})."
+      print -u2 -- "uv를 내려받지 못했습니다. 네트워크를 확인하거나, Python을 직접 설치한 뒤 다시 실행하세요 (brew install python@${SCRIBE_UV_PYTHON})."
       return 1
     fi
   fi
@@ -181,7 +181,7 @@ sync_program() {
     return 1
   fi
   if [[ -e "$dst" ]] && ! _is_program "$dst" && [[ -n "$(ls -A "$dst" 2>/dev/null)" ]]; then
-    print -u2 -- "$dst 에 다른 것이 들어 있습니다. 빈 폴더나 다른 위치를 고르세요 (SCRIBE_DIR=<폴더>)."
+    print -u2 -- "$dst 에 다른 파일이 들어 있습니다. 빈 폴더나 다른 위치를 지정하세요 (SCRIBE_DIR=<폴더>)."
     return 1
   fi
   mkdir -p "$dst" || return 1
@@ -216,7 +216,7 @@ place_app() {
     return 0
   fi
   if [[ "$(app_id "$dst")" != "$SCRIBE_APP_ID" ]]; then
-    print -u2 -- "$dst 은(는) 다른 앱입니다. 그대로 둡니다. 다른 폴더를 고르세요 (SCRIBE_APP_DIR=<폴더>)."
+    print -u2 -- "$dst 은(는) 다른 앱입니다. 그대로 둡니다. 다른 폴더를 지정하세요 (SCRIBE_APP_DIR=<폴더>)."
     return 1
   fi
   if _same_app "$app" "$dst"; then
@@ -377,7 +377,7 @@ remove_install() {
       print -r -- "직접 넣은 파일이 있어 폴더를 남겼습니다: $dir  ($(few "$mine"))"
       print -- "  그 자리에 다시 설치하려면 먼저 그 파일들을 다른 곳으로 옮기세요."
     else
-      print -u2 -r -- "다 지우지 못했습니다. 남은 것은 직접 지우세요: $dir"
+      print -u2 -r -- "모두 지우지는 못했습니다. 남은 것은 직접 지우세요: $dir"
     fi
   fi
   if [[ "$all" == "all" && -d "$(config_dir)" ]]; then

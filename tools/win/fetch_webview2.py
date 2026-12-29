@@ -46,7 +46,7 @@ def unpack(data, sha256, folder):
     """받은 묶음(data)의 해시가 맞을 때만 쓸 파일을 folder에 꺼낸다. 맞지 않으면 아무것도 두지 않는다."""
     got = hashlib.sha256(data).hexdigest()
     if got != sha256.lower():
-        raise ValueError(f"받은 파일이 고정해 둔 것과 다릅니다 (sha256 {got[:12]}…, 기대 {sha256[:12]}…). 아무것도 두지 않았습니다.")
+        raise ValueError(f"내려받은 파일이 정해진 버전과 다릅니다 (sha256 {got[:12]}…, 예상 값 {sha256[:12]}…). 아무것도 저장하지 않았습니다.")
     folder = Path(folder)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         files = {name: z.read(inside) for name, inside in {**DLLS, **NOTES}.items()}
@@ -85,16 +85,16 @@ def main(argv):
     if present(folder):
         print(f"[WebView2] 이미 있습니다: {folder}")
     else:
-        print(f"[WebView2] SDK {pin()['version']}을 nuget.org에서 받습니다 (약 10MB) → {folder}")
+        print(f"[WebView2] SDK {pin()['version']}을 nuget.org에서 내려받습니다 (약 10MB) → {folder}")
         try:
             fetch(folder)
         except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e:
-            print(f"[WebView2] 받지 못했습니다: {e}", file=sys.stderr)
+            print(f"[WebView2] 내려받지 못했습니다: {e}", file=sys.stderr)
             return 1
     if sys.platform == "win32" and not signed(folder):
-        print("[WebView2] DLL의 서명을 확인하지 못했습니다. 쓰지 않습니다.", file=sys.stderr)
+        print("[WebView2] DLL의 서명을 확인하지 못해 사용하지 않습니다.", file=sys.stderr)
         return 1
-    print("[WebView2] 준비됐습니다.")
+    print("[WebView2] 준비되었습니다.")
     return 0
 
 

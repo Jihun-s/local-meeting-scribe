@@ -129,21 +129,21 @@ def explain(name, model, code, raw):
     """거절 → (화면에 보일 글, 다시 물어도 소용없는가)"""
     text, low = detail(raw)
     if "anthropic-workspace-id" in low:
-        return f"이 키에는 작업 공간이 정해져 있지 않습니다: {name}. 그 서비스의 콘솔에서 작업 공간을 고른 키를 새로 만드세요.", True
+        return f"이 키에는 작업 공간이 지정돼 있지 않습니다: {name}. 해당 서비스의 콘솔에서 작업 공간을 지정한 키를 새로 만드세요.", True
     passing = code == 429 and soon(raw) is not None   # 1분당 한도 같은 것: 돈 이야기가 섞여 있어도 곧 풀린다
     if code == 402 or (code in (400, 403, 429) and not passing and any(word in low for word in _MONEY)):
-        return f"{name}의 사용 한도를 다 썼거나 남은 크레딧이 없습니다. 그 서비스의 결제 화면을 확인하세요.", True
+        return f"{name}의 사용 한도를 모두 사용했거나 남은 크레딧이 없습니다. 해당 서비스의 결제 화면을 확인하세요.", True
     if code == 401 or (code == 400 and re.search(r"api[ _-]?key", low)):
         return f"API 키가 맞지 않습니다: {name}. 키를 다시 확인하고 연결하세요.", True
     if code == 404 or "model_not_found" in low or (code == 400 and "model" in low and re.search(r"not found|not exist", low)):
         return f"{name}에 그런 모델이 없습니다: {model}. 모델 이름을 확인하세요.", True
     if code == 403:
-        return f"이 키로는 쓸 수 없습니다 ({name}): {text}", True
+        return f"이 키로는 사용할 수 없습니다 ({name}): {text}", True
     if code == 429:
-        return f"요청이 몰려 {name}의 답을 받지 못했습니다. 잠시 뒤에 다시 하세요.", False
+        return f"요청이 많아 {name}의 응답을 받지 못했습니다. 잠시 후에 다시 시도하세요.", False
     if code >= 500:
-        return f"{name} 서버가 지금 답하지 못합니다 (오류 {code}). 잠시 뒤에 다시 하세요.", False
-    return f"{name}가 요청을 받지 않았습니다 (오류 {code}): {text}", False
+        return f"{name} 서버가 지금 응답하지 않습니다 (오류 {code}). 잠시 후에 다시 시도하세요.", False
+    return f"{name}가 요청을 거부했습니다 (오류 {code}): {text}", False
 
 
 def unwanted(code, raw, sent):

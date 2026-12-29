@@ -17,12 +17,12 @@ def clean(path):
     parts = [p.strip() for p in str(path).split("/")]
     parts = [p for p in parts if p]
     if len(parts) > DEPTH_MAX:
-        raise Refused(f"프로젝트는 {DEPTH_MAX}단까지 만들 수 있습니다.")
+        raise Refused(f"프로젝트는 {DEPTH_MAX}단계까지 만들 수 있습니다.")
     for part in parts:
         if len(part) > PART_MAX:
-            raise Refused(f"프로젝트 이름은 한 칸에 {PART_MAX}자까지 적을 수 있습니다.")
+            raise Refused(f"프로젝트 이름은 한 단계에 {PART_MAX}자까지 입력할 수 있습니다.")
         if "\\" in part or any(ord(c) < 32 or ord(c) == 127 for c in part):
-            raise Refused("프로젝트 이름에 줄바꿈, 제어 문자, 역빗금을 넣을 수 없습니다.")
+            raise Refused("프로젝트 이름에 줄바꿈, 제어 문자, 역슬래시를 넣을 수 없습니다.")
     return "/".join(parts)
 
 
@@ -83,7 +83,7 @@ def save(data_dir, kept):
         return
     folder = Path(data_dir)
     if _version(folder / FILE) > 1:   # 데이터 폴더를 같이 쓰는 다른 PC가 먼저 업데이트했다. 옛 꼴로 덮어쓰면 그 목록이 사라진다
-        raise Refused("프로젝트 목록을 더 새 버전의 프로그램이 저장했습니다. 이 PC의 Meeting Scribe를 업데이트한 뒤에 바꿔 주세요.")
+        raise Refused("프로젝트 목록이 더 최신 버전의 프로그램에서 저장됐습니다. 이 PC의 Meeting Scribe를 업데이트한 뒤에 변경해 주세요.")
     folder.mkdir(parents=True, exist_ok=True)
     (folder / FILE).write_text(json.dumps({"version": 1, "projects": sorted(set(kept), key=lambda p: p.split("/"))},
                                           ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

@@ -50,8 +50,8 @@ CSP = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-ur
 CHUNK = 256 * 1024
 SMALL = 1 << 16   # 이보다 큰 본문은 들어와도 되는 요청인지 본 뒤에 읽는다
 MAX_BODY = 16 * 1024 * 1024   # 화면이 보내는 요청 하나(JSON)의 크기 상한. 파일 올리기는 흘려 받으므로 해당하지 않는다
-MOVING = "저장 위치를 옮기는 중입니다. 끝난 뒤에 다시 하세요."
-BRINGING = "녹화 파일을 녹화 폴더로 옮기는 중입니다. 끝난 뒤에 다시 하세요."
+MOVING = "저장 위치를 옮기는 중입니다. 끝난 뒤에 다시 시도하세요."
+BRINGING = "녹화 파일을 녹화 폴더로 옮기는 중입니다. 끝난 뒤에 다시 시도하세요."
 _STATIC_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*$")
 _ID = r"([0-9a-f]{16})"
 UPLOAD = "/api/import"
@@ -69,7 +69,7 @@ def _translate(lang, items):
         raise actions.Refused(str(e)) from e
     made = brain.make(conf)
     if made is None:
-        raise actions.Refused("회의록을 쓰는 모델이 연결돼 있지 않습니다. 설정에서 연결하면 번역해 볼 수 있습니다.")
+        raise actions.Refused("회의록을 쓰는 모델이 연결돼 있지 않습니다. 설정에서 연결하면 번역할 수 있습니다.")
     if not name:
         return translate.run(made, items, lang), made.label
     made.label = name   # 클라우드의 명령줄 도구: 오류 글에 긴 명령줄 대신 이름을 적는다
@@ -194,8 +194,8 @@ class App:
         try:
             self.run(m, "all" if last["then"] == "minutes" else "transcribe", terms=options.get("terms") or None)
         except actions.Refused as e:
-            last["message"] = (f"{last['message']} 이어지는 처리는 시작하지 못했습니다: {e}" if last["message"]
-                               else f"이어지는 처리는 시작하지 못했습니다: {e}")
+            last["message"] = (f"{last['message']} 이어서 할 작업은 시작하지 못했습니다: {e}" if last["message"]
+                               else f"이어서 할 작업은 시작하지 못했습니다: {e}")
 
     def _files(self):
         return actions.remembered(self.memo) if self.memo else ()
@@ -254,7 +254,7 @@ class App:
         if self.moving():
             raise actions.Refused(MOVING)
         if self.jobs.active(m.id) is not None:
-            raise actions.Refused("그 회의의 일이 도는 중이라 지울 수 없습니다. 끝난 뒤에 지워 주세요.")
+            raise actions.Refused("그 회의의 작업이 진행 중이라 지울 수 없습니다. 끝난 뒤에 지워 주세요.")
         self._refuse_while_bringing(m)
         if self.being_recorded(m):
             raise actions.Refused("녹화 중인 파일이라 지울 수 없습니다.")
@@ -312,7 +312,7 @@ class App:
             raise actions.Refused(MOVING)
         m = next((m for m in everything if m.media is not None and library.same_path(m.media, p)), None)
         if m is not None and self.jobs.active(m.id) is not None:
-            raise actions.Refused("그 회의의 일이 도는 중이라 옮길 수 없습니다. 끝난 뒤에 다시 하세요.")
+            raise actions.Refused("그 회의의 작업이 진행 중이라 옮길 수 없습니다. 끝난 뒤에 다시 시도하세요.")
         if not self._bringing.acquire(blocking=False):
             raise actions.Refused(BRINGING)
         try:
@@ -433,7 +433,7 @@ class App:
         items: start~end에서 번역이 있는 줄 모두. end까지는 끝난 것이다(번역할 것이 없는 줄, 모델이 빠뜨린 줄 포함). next: 이어서 물을 번호(없으면 None)"""
         source, texts, turns = library.translatable(m, what)
         if source is None:
-            raise actions.Refused("번역할 글이 아직 없습니다.")
+            raise actions.Refused("번역할 내용이 아직 없습니다.")
         key = (m.id, what, lang)
         kept = self._kept(m, what, lang, source)
         need = translate.needed(texts, lang)
@@ -491,7 +491,7 @@ class App:
         같은 이름의 파일이 있고 내용이 다르면 overwrite일 때만 덮어쓴다(손으로 고쳤을 수 있다) → 아니면 FileExistsError"""
         source, texts, _ = library.translatable(m, "minutes")
         if source is None:
-            raise actions.Refused("번역할 글이 아직 없습니다.")
+            raise actions.Refused("번역할 내용이 아직 없습니다.")
         kept = self._kept(m, "minutes", lang, source)
         with self._lock:
             done, model = dict(kept["texts"]), kept["model"]
@@ -511,7 +511,7 @@ class App:
             raise
         except OSError:
             part.unlink(missing_ok=True)
-            raise actions.Refused("파일을 쓰지 못했습니다. 다른 프로그램에서 열어 두었으면 닫고 다시 하세요.") from None
+            raise actions.Refused("파일을 저장하지 못했습니다. 다른 프로그램에서 열어 두었다면 닫고 다시 시도하세요.") from None
         return path
 
     def show_folder(self, m):
@@ -537,11 +537,11 @@ class App:
         if self.moving():
             raise actions.Refused(MOVING)
         if self.recorder.status()["state"] != "idle":
-            raise actions.Refused("녹화 중에는 정리할 수 없습니다. 끝난 뒤에 다시 하세요.")
+            raise actions.Refused("녹화 중에는 정리할 수 없습니다. 끝난 뒤에 다시 시도하세요.")
         if self._bringing.locked():
             raise actions.Refused(BRINGING)
         if any(j["state"] in jobs.ACTIVE for j in self.jobs.snapshot()):
-            raise actions.Refused("처리 중인 일이 끝난 뒤에 다시 하세요.")
+            raise actions.Refused("처리 중인 작업이 끝난 뒤에 다시 시도하세요.")
         moved, left = 0, []
         for m, files in self.mixed():
             listen = self._listen_path(m)
@@ -660,7 +660,7 @@ class App:
         if add is not None:
             path = projects.clean(add)
             if not path:
-                raise actions.Refused("프로젝트 이름을 적어 주세요.")
+                raise actions.Refused("프로젝트 이름을 입력해 주세요.")
             self._keep_project(path)
             return self.projects()
         old = projects.clean(rename if rename is not None else remove or "")
@@ -669,9 +669,9 @@ class App:
         if rename is not None:
             new = projects.clean(to or "")
             if not new:
-                raise actions.Refused("프로젝트 이름을 적어 주세요.")
+                raise actions.Refused("프로젝트 이름을 입력해 주세요.")
             if projects.inside(new, old) and new != old:
-                raise actions.Refused("프로젝트를 자기 아래로 옮길 수 없습니다.")
+                raise actions.Refused("프로젝트를 자신의 하위로 옮길 수 없습니다.")
             where = lambda p: projects.moved(p, old, new)   # noqa: E731
         else:
             up = old.rpartition("/")[0]
@@ -893,7 +893,7 @@ class Handler(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
         if self.headers.get("Host") not in hosts:
-            self._text(403, "이 주소로는 들어올 수 없습니다.")
+            self._text(403, "이 주소로는 접속할 수 없습니다.")
             return False
         origin = self.headers.get("Origin")
         if self.command != "GET" and origin is not None and origin not in {f"http://{h}" for h in hosts}:
@@ -905,12 +905,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._text(303, "", [("Location", "/"),
                                      ("Set-Cookie", f"{COOKIE}={app.session}; HttpOnly; SameSite=Strict; Path=/")])
             else:
-                self._text(403, "열쇠가 맞지 않습니다. 앱을 다시 열어 주세요.")
+                self._text(403, "접속 키가 맞지 않습니다. 앱을 다시 열어 주세요.")
             return False
         # 우리 것만 읽는다: 127.0.0.1의 다른 도구가 둔 쿠키가 같이 오고(쿠키는 포트를 가리지 않는다), SimpleCookie는 못 읽는 것을 만나면 뒤를 다 버린다
         given = [value for name, _, value in (c.strip().partition("=") for c in (self.headers.get("Cookie") or "").split(";")) if name == COOKIE]
         if not any(hmac.compare_digest(value.encode("utf-8", "replace"), app.session.encode("utf-8")) for value in given):
-            self._text(403, "앱이 열어 준 주소로 들어와야 합니다. 앱을 다시 열어 주세요.")
+            self._text(403, "앱이 연 주소로 접속해야 합니다. 앱을 다시 열어 주세요.")
             return False
         return True
 
@@ -1065,7 +1065,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._text(400, "요청을 읽지 못했습니다.")
         app = self.server.app
         if app.recording is None:
-            return self._json(409, {"error": "녹화 폴더가 정해지지 않았습니다."})
+            return self._json(409, {"error": "녹화 폴더가 지정되지 않았습니다."})
         if app.moving():
             return self._json(409, {"error": MOVING})
         then, terms, trust = data.get("then", "none"), data.get("terms", ""), data.get("trust", "")
@@ -1076,7 +1076,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as e:
             return self._json(409, {"error": str(e)})
         if then not in record.THEN:
-            return self._json(409, {"error": "녹화 뒤에 할 일을 읽지 못했습니다."})
+            return self._json(409, {"error": "녹화 후에 할 작업을 읽지 못했습니다."})
         if terms and terms not in (actions.masters(app.data_dir) if app.data_dir else []):
             return self._json(409, {"error": f"없는 용어 마스터입니다: {terms}"})
         if len(data.get("name", "")) > 80:
@@ -1086,7 +1086,7 @@ class Handler(BaseHTTPRequestHandler):
         except actions.Refused as e:
             return self._json(409, {"error": str(e)})
         if permissions.status().get("screen", "granted") != "granted":   # 답을 못 얻으면 실행 파일이 스스로 판단한다
-            return self._json(409, {"error": "녹화 권한이 아직 없습니다. 준비 화면에서 차례로 켭니다.", "need": "setup"})
+            return self._json(409, {"error": "녹화 권한이 아직 없습니다. 준비 화면에서 순서대로 켜 주세요.", "need": "setup"})
         app.listener.stop()   # 같은 기기를 두 프로세스가 열지 않게
         try:
             status = app.recorder.start(app.recording, args=args, mic=data.get("mic", True), name=data.get("name"),
@@ -1159,13 +1159,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         app = self.server.app
         if "then" in data and data["then"] not in record.THEN:
-            return self._json(409, {"error": "녹화 뒤에 할 일을 읽지 못했습니다."})
+            return self._json(409, {"error": "녹화 후에 할 작업을 읽지 못했습니다."})
         if data.get("terms") and data["terms"] not in (actions.masters(app.data_dir) if app.data_dir else []):
             return self._json(409, {"error": f"없는 용어 마스터입니다: {data['terms']}"})
         if "stop_ollama" in data and data["stop_ollama"] not in ("ask", "yes", "no"):
             return self._json(409, {"error": "Ollama를 어떻게 할지를 읽지 못했습니다."})
         if "language" in data and data["language"] not in lang.NAMES:
-            return self._json(409, {"error": f"고를 수 없는 언어입니다: {data['language']}"})
+            return self._json(409, {"error": f"선택할 수 없는 언어입니다: {data['language']}"})
         rec = {k: data[k] for k in ("then", "terms") if k in data}
         if rec:
             home.write_table("recording", rec)
@@ -1207,7 +1207,7 @@ class Handler(BaseHTTPRequestHandler):
             if app._bringing.locked():
                 raise relocate.Refused(BRINGING)
             if any(j["state"] in jobs.ACTIVE for j in app.jobs.snapshot()):
-                raise relocate.Refused("처리 중인 일이 끝난 뒤에 다시 하세요.")
+                raise relocate.Refused("처리 중인 작업이 끝난 뒤에 다시 시도하세요.")
             old, new = relocate.target(kind, data.get("path", ""), mode)
             if mode == "move" and old is not None and old.is_dir():
                 clash = relocate.plan(kind, old, new)["conflicts"]
@@ -1247,6 +1247,16 @@ class Handler(BaseHTTPRequestHandler):
         except setup.Refused as e:
             return self._json(409, {"error": str(e)})
         self._json(200, self.server.app.setup.state())
+
+    def setup_forget(self):
+        data = self._fields({"kind": str})
+        if data is None:
+            return
+        try:
+            self.server.app.setup.forget(data.get("kind"))
+        except setup.Refused as e:
+            return self._json(409, {"error": str(e)})
+        self._json(202, self.server.app.setup.state())
 
     def setup_trial(self):
         app = self.server.app
@@ -1395,9 +1405,9 @@ class Handler(BaseHTTPRequestHandler):
         if data is None:
             return
         if not pick.available():
-            return self._json(409, {"error": "이 PC에서는 파일 고르기 창을 띄울 수 없습니다. 파일의 전체 경로를 적어 주세요."})
+            return self._json(409, {"error": "이 PC에서는 파일 선택 창을 열 수 없습니다. 파일의 전체 경로를 입력해 주세요."})
         if not app._picking.acquire(blocking=False):
-            return self._json(409, {"error": "파일 고르기 창이 이미 열려 있습니다."})
+            return self._json(409, {"error": "파일 선택 창이 이미 열려 있습니다."})
         try:
             chosen = app.pick()
         except pick.Unavailable as e:
@@ -1425,7 +1435,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             app.ollama.url = connect.ollama_base()
             if not connect.is_local(app.ollama.url):
-                raise ollama.Refused("이 PC의 Ollama만 띄울 수 있습니다.")
+                raise ollama.Refused("이 PC의 Ollama만 시작할 수 있습니다.")
             app.ollama.start()
         except ollama.Refused as e:
             return self._json(409, {"error": str(e)})
@@ -1716,6 +1726,7 @@ POST = [
     (r"/api/setup/ask", "setup_ask"),
     (r"/api/setup/trial", "setup_trial"),
     (r"/api/setup/reveal", "setup_reveal"),
+    (r"/api/setup/forget", "setup_forget"),
 ]
 
 

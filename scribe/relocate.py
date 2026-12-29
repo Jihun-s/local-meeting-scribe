@@ -270,7 +270,7 @@ def _copy(src, dst, rel, transfer):
 
 
 def _short(rel):
-    return Refused(f"옮긴 뒤 확인에서 맞지 않았습니다: {rel.as_posix()}. 원래 것은 그대로 있습니다. 다시 실행하면 이어서 합니다.")
+    return Refused(f"옮긴 뒤 확인해 보니 내용이 일치하지 않았습니다: {rel.as_posix()}. 원래 파일은 그대로 있습니다. 다시 실행하면 이어서 옮깁니다.")
 
 
 def _make(new):
@@ -320,7 +320,7 @@ def move(kind, old, new, progress=None, transfer=None):
     transfer: 이름을 바꾸지 않고 이것으로 복사한다"""
     old, new = Path(old), Path(new)
     if _tail(new, old) is not None or _tail(old, new) is not None:
-        raise Refused("지금 폴더와 같거나 서로 안에 들어 있는 폴더로는 옮길 수 없습니다.")
+        raise Refused("현재 폴더와 같거나, 한쪽이 다른 쪽 안에 들어 있는 폴더로는 옮길 수 없습니다.")
     todo = plan(kind, old, new)
     if todo["conflicts"]:
         raise Conflict(rel.as_posix() for rel in todo["conflicts"])   # 보여 주는 이름은 어느 OS에서나 / 로
@@ -417,26 +417,26 @@ def _switch(kind, old, new, keep=(), follow=None):
 def target(kind, new, mode):
     """요청을 확인한다 → (지금 폴더, 새 폴더). 할 수 없으면 Refused"""
     if kind not in KINDS:
-        raise Refused("모르는 저장 위치입니다.")
+        raise Refused("알 수 없는 저장 위치입니다.")
     if mode not in MODES:
-        raise Refused("옮길지 새 위치만 쓸지를 읽지 못했습니다.")
+        raise Refused("옮길지 새 위치만 사용할지를 읽지 못했습니다.")
     text = str(new).strip()
     if not text:
-        raise Refused("새 폴더의 경로를 적습니다.")
+        raise Refused("새 폴더의 경로를 입력하세요.")
     if "\t" in text or home.unwritable(text):   # 줄바꿈이 든 경로는 설정 파일을 깨뜨린다
         raise Refused("폴더가 아닙니다.")
     new = Path(text).expanduser()
     if not new.is_absolute():
-        raise Refused("전체 경로로 적습니다.")
+        raise Refused("전체 경로로 입력하세요.")
     if new.exists() and not new.is_dir():
         raise Refused("폴더가 아닙니다.")
     if kind == "data" and os.environ.get(home.ENV):
-        raise Refused(f"데이터 폴더가 환경 변수 {home.ENV}로 정해져 있어 여기서 바꿀 수 없습니다.")
+        raise Refused(f"데이터 폴더가 환경 변수 {home.ENV}로 지정돼 있어 여기서 바꿀 수 없습니다.")
     old = folder(kind)
     if old is not None and (_tail(new, old) is not None or _tail(old, new) is not None):
-        raise Refused("지금 폴더와 같거나 서로 안에 들어 있는 폴더로는 바꿀 수 없습니다.")
+        raise Refused("현재 폴더와 같거나, 한쪽이 다른 쪽 안에 들어 있는 폴더로는 바꿀 수 없습니다.")
     if mode == "move" and old is not None and (_tail(Path.home(), old) is not None or os.path.ismount(old.resolve())):
-        raise Refused("홈 폴더나 디스크의 맨 위에서는 옮길 수 없습니다. 「그대로 두고 새 위치만 쓰기」로 바꾼 뒤 회의 폴더를 직접 옮겨 주세요.")
+        raise Refused("홈 폴더나 디스크의 최상위 폴더에서는 옮길 수 없습니다. 「그대로 두고 새 위치만 사용」으로 바꾼 뒤 회의 폴더를 직접 옮겨 주세요.")
     return old, new
 
 

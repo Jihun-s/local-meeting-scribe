@@ -138,18 +138,18 @@ def brain_conf(conf, finder=None, workdir=None):
         return base, None
     if provider == "ollama":
         if not model:
-            raise Unavailable("번역에 쓸 Ollama 모델을 고르세요.")
+            raise Unavailable("번역에 사용할 Ollama 모델을 선택하세요.")
         return {**base, "provider": "ollama", "model": model, "base_url": base["base_url"] if base["provider"] == "ollama" else ""}, None
     outside = {**vendors.VENDORS, **services.SERVICES}
     if provider in outside and provider not in conf.get("vendors", {}).get("connected", ()):
-        raise Unavailable(f"{outside[provider]['name']}는 설정의 「모델 연결」에서 연결한 뒤에 고를 수 있습니다.")
+        raise Unavailable(f"{outside[provider]['name']}는 설정의 「모델 연결」에서 연결한 뒤에 선택할 수 있습니다.")
     if provider in vendors.VENDORS:
         return vendors.conf(base, provider, model, finder, workdir)
     if provider in services.SERVICES:
         if model and not services.MODEL.fullmatch(model):
             raise Unavailable(f"모델 이름을 읽지 못했습니다: {model}")
         return {**base, "provider": provider, "model": model}, None
-    raise Unavailable(f"모르는 번역 모델 설정입니다: {provider}")
+    raise Unavailable(f"알 수 없는 번역 모델 설정입니다: {provider}")
 
 
 def width(conf):
@@ -170,7 +170,7 @@ def budget(conf):
 def run(brain, items, lang):
     """{번호: 원문} → {번호: 번역}. 모델이 빠뜨렸거나 비운 줄, 그대로 돌려준 줄, 묻지 않은 번호는 넣지 않는다. 답을 읽지 못하면 빈 것."""
     if lang not in LANGS:
-        raise ValueError(f"모르는 언어: {lang}")
+        raise ValueError(f"알 수 없는 언어: {lang}")
     if not items:
         return {}
     out, copied = _ask(brain, items, lang)

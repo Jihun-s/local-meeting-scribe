@@ -56,7 +56,7 @@ def samples(raw, frames, channels, bits, is_float):
     elif not is_float and bits == 16:
         data = np.frombuffer(raw, np.int16, frames * channels).astype(np.float32) / 32768
     else:
-        raise Unavailable("format", f"이 장치의 소리 형식을 읽지 못합니다 ({bits}비트 {'실수' if is_float else '정수'})")
+        raise Unavailable("format", f"이 장치의 소리 형식은 지원하지 않습니다 ({bits}비트 {'실수' if is_float else '정수'})")
     return data.reshape(frames, channels).astype(np.float32, copy=True)
 
 
@@ -154,7 +154,7 @@ def _device(device_id):
     state = c_uint()
     if _call(dev, 6, byref(state), types=(POINTER(c_uint),)) or state.value != ACTIVE:   # GetState
         _release(dev)
-        raise Unavailable("nodevice", "그 기기가 연결돼 있지 않습니다")
+        raise Unavailable("nodevice", "선택한 기기가 연결되어 있지 않습니다")
     return dev
 
 
@@ -268,7 +268,7 @@ class Capture:
                     tag = ctypes.cast(ctypes.addressof(f) + 24, POINTER(c_uint32)).contents.value
                 self.rate, self.channels, self.bits, self.is_float = f.rate, f.channels, f.bits, tag == FLOAT
                 if tag not in (PCM, FLOAT) or (self.bits, self.is_float) not in ((32, True), (16, False)):
-                    raise Unavailable("format", f"이 장치의 소리 형식을 읽지 못합니다 ({self.bits}비트)")
+                    raise Unavailable("format", f"이 장치의 소리 형식은 지원하지 않습니다 ({self.bits}비트)")
                 # 공유 모드, 버퍼 1초. PC 소리는 출력 장치를 loopback으로 연다
                 hr = _call(client, 3, 0, LOOPBACK if self.kind == "system" else 0, 10_000_000, 0, fmt, None,
                            types=(c_int, c_uint, c_uint64, c_uint64, POINTER(WAVEFORMATEX), c_void_p))
@@ -418,7 +418,7 @@ class Player:
                     tag = ctypes.cast(ctypes.addressof(f) + 24, POINTER(c_uint32)).contents.value
                 self.rate, self.channels, self.bits, self.is_float = f.rate, f.channels, f.bits, tag == FLOAT
                 if (self.bits, self.is_float) not in ((32, True), (16, False)):
-                    raise Unavailable("format", f"이 장치의 소리 형식에 쓰지 못합니다 ({self.bits}비트)")
+                    raise Unavailable("format", f"이 장치의 소리 형식은 지원하지 않습니다 ({self.bits}비트)")
                 hr = _call(client, 3, 0, 0, 2_000_000, 0, fmt, None,   # 공유 모드, 버퍼 0.2초
                            types=(c_int, c_uint, c_uint64, c_uint64, POINTER(WAVEFORMATEX), c_void_p))
             size, service = c_uint(), c_void_p()

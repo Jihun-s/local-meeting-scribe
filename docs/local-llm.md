@@ -2,7 +2,7 @@
 
 **English** · [한국어](local-llm.ko.md)
 
-Which local model works for the minutes. How to set one up is in [minutes.md](minutes.md).
+This page helps you choose a local model for writing the minutes. How to set one up is in [minutes.md](minutes.md).
 
 ## Recommendation
 
@@ -21,7 +21,7 @@ ollama pull gemma4:12b
 
 ## What was measured
 
-One recording of about 40 minutes in Japanese. “Facts found” counts how many of 10 numbers, deadlines and owners chosen beforehand appear in the minutes. “Known errors” counts how many of 6 known transcription errors were found.
+The comparison used one recording of about 40 minutes, in Japanese. “Facts found” counts how many of 10 numbers, deadlines and owners chosen beforehand appear in the minutes. “Known errors” counts how many of 6 known transcription errors were found.
 
 **Mac mini M4, 24 GB** (one run each)
 
@@ -43,12 +43,12 @@ The Mac table was measured with an earlier prompt. With the current one, `gemma4
 
 If `gemma4:12b` is still loaded when transcription starts, both fit in 16 GB, but only just (a peak of 15.6 GB).
 
-These are small samples: one recording, one language, one or two runs. Korean and English meetings, longer meetings, and computers without a graphics card were not measured.
+These are small samples (one recording, one language, one or two runs), so treat the numbers as a rough guide. Korean and English meetings, longer meetings, and computers without a graphics card were not measured.
 
 ## Things to know
 
-- **Term suggestions always contain some mistakes**, with every model. Read them before accepting. The program drops the obvious ones: words that are not in the transcript, whole sentences, and terms you already have or have rejected.
-- **An answer sometimes never ends.** A model that is forced to answer in a fixed format can start producing only blanks. The program cuts an answer at 3,000 tokens and asks once more.
+- **Term suggestions always contain some mistakes**, with every model. Read them before accepting. The program drops the obvious ones: words that are not in the transcript, rewrites of whole sentences, and terms you already have or have rejected.
+- **An answer sometimes never ends.** A model that is forced to answer in a fixed format can start producing nothing but blank space. The program cuts an answer at 3,000 tokens and asks once more.
 
 ## Try another model
 

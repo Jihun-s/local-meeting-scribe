@@ -685,6 +685,22 @@ function shellAsk(command) {
   return shell ? () => shell.postMessage({ command }) : null;
 }
 
+// 1단계가 「안 됨」일 때 이전 권한 기록에 대해 보일 것 (Mac). 일반 앱에는 없는 버튼이라 필요한 때에만 보인다:
+// 이 실행에서 한 번 켜러 갔다 왔는데도 「안 됨」일 때. 앱은 설정의 목록을 읽지 못하므로 이것이 알 수 있는 가장 가까운 신호다
+function setupStale(s, host) {
+  const asked = (s.asked || []).includes("screen"), forgot = (s.forgot || []).includes("screen");
+  if (forgot) return [el("p", { class: "notice", role: "status" }, T.setup.forgot(host))];   // 지웠다: 다음에 할 일을 말한다
+  if (!asked) return [];
+  if (!s.forget) return [el("p", { class: "notice" }, T.setup.stale(host))];   // 이 화면을 연 앱을 모른다: 손으로 지우는 방법만 말한다
+  return [el("p", { class: "notice" }, T.setup.staleFix(host)),
+    el("div", { class: "buttons" }, el("button", { type: "button", disabled: !!s.asking, onclick: () => forgetScreen(host) }, T.setup.forget))];
+}
+
+// 바로 지우지 않고 묻는다: 무엇이 지워지는지, 지운 뒤 무엇을 해야 하는지, 무엇이 그대로인지
+async function forgetScreen(host) {
+  if (await askYes(T.setup.forgetTitle, T.setup.forgetText(host), T.setup.forgetYes)) await setupDo("/api/setup/forget", { kind: "screen" });
+}
+
 function renderSetup() {
   const s = rec.setup;
   hidePlayer();
@@ -697,6 +713,7 @@ function renderSetup() {
   const step = (n, title, mark, ...body) => el("section", { class: "card step" + (now === n ? " now" : now > 0 && n > now ? " later" : "") },
     el("div", { class: "card-head" }, el("strong", {}, title), mark), ...body);
   const trial = s.trial || {};
+  const asked = (s.asked || []).includes("screen");
   const track = (label, db, missing) => el("li", {}, `${label}: `,
     db === null || db === undefined ? missing : db > -60 ? T.setup.heard(Math.round(db)) : T.setup.silent);
   $("panel").replaceChildren(el("article", { class: "settings" },
@@ -710,11 +727,11 @@ function renderSetup() {
       el("p", { class: "hint" }, T.setup.screenWhy),
       known && p.screen !== "granted" && [el("ol", { class: "trial" }, T.setup.screenSteps(host).map((line) => el("li", {}, line))),
         el("div", { class: "buttons" }, el("button", { type: "button", class: "primary", disabled: !!s.asking, onclick: () => setupDo("/api/setup/ask", { kind: "screen" }) },
-          (s.asked || []).includes("screen") ? T.setup.openSettings : T.setup.go),
+          asked ? T.setup.openSettings : T.setup.go),
           s.reveal && el("button", { type: "button", onclick: () => setupDo("/api/setup/reveal", {}) }, T.setup.reveal),
           s.asking === "screen" && el("span", { class: "hint" }, T.setup.asking)),
-        (s.asked || []).includes("screen") && el("p", { class: "hint" }, T.setup.askedScreen),
-        el("p", { class: "hint" }, T.setup.stale(host)),
+        asked && el("p", { class: "hint" }, T.setup.askedScreen),
+        ...setupStale(s, host),
         reopen && el("div", { class: "buttons" }, el("button", { type: "button", onclick: reopen }, T.setup.reopen))]),
     step(2, T.setup.mic, known && badge(p.mic === "granted", p.mic === "granted" ? T.setup.on : p.mic === "denied" ? T.setup.off : p.mic === "nodevice" ? T.setup.noDevice : T.setup.unasked),
       el("p", { class: "hint" }, T.setup.micWhy),

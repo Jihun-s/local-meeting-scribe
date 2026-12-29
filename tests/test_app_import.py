@@ -345,7 +345,7 @@ class MoveTest(ImportCase):
         except OSError:
             self.skipTest("이 PC에서는 링크를 만들 수 없다")
         status, answer = self.bring(link)
-        self.assertEqual((status, answer["error"]), (409, "링크는 옮길 수 없습니다. 원본 파일을 골라 주세요."))
+        self.assertEqual((status, answer["error"]), (409, "링크는 옮길 수 없습니다. 원본 파일을 선택해 주세요."))
         self.assertEqual((link.exists(), self.file.exists(), self.bring(link, move=False)[0]), (True, True, 201))
 
     def test_on_the_mac_a_refusal_points_at_the_permission(self):

@@ -51,7 +51,7 @@ class CliTest(unittest.TestCase):
         todo = self.tmp / "제안.txt"
         todo.write_text("[x] 새용어\n", encoding="utf-8")
         code, out = self.run_cli("terms", "accept", "--terms", "회의: 용어", todo)
-        self.assertEqual((code, out), (1, "용어 마스터 이름으로 쓸 수 없습니다: 회의: 용어\n"))
+        self.assertEqual((code, out), (1, "용어 마스터 이름으로 사용할 수 없습니다: 회의: 용어\n"))
         self.assertEqual(sorted(p.name for p in (self.data / "terms").iterdir() if p.name != "example.txt"), [])
 
     def test_where_tells_which_shared_settings_are_not_read(self):

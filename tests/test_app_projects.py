@@ -134,7 +134,7 @@ class ProjectListTest(ProjectsCase):
         file.write_text(text, encoding="utf-8")
         code, got = self.post("/api/projects", {"add": "고객B"})
         self.assertEqual(code, 409, got)
-        self.assertIn("더 새 버전", got["error"])
+        self.assertIn("더 최신 버전", got["error"])
         self.assertEqual(file.read_text(encoding="utf-8"), text)
 
     def test_a_damaged_list_does_not_keep_the_app_from_opening(self):

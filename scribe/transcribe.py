@@ -106,7 +106,7 @@ def main(argv=None, engine=None):
 
     aside = make_room(txt_path, srt_path)
     if aside:
-        note = f"이름이 같은 파일이 이미 있어 덮어쓰지 않고 이름을 바꿔 두었습니다: {', '.join(map(filenames.tail, aside))}"
+        note = f"이름이 같은 파일이 이미 있어 덮어쓰지 않고 이름을 바꿔 저장했습니다: {', '.join(map(filenames.tail, aside))}"
         print("\n  ".join([f"[알림] {note}", *map(str, aside)]), flush=True)
         progress.tell(note)
     with open(txt_path, "w", encoding="utf-8") as f:

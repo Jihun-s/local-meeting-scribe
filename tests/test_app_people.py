@@ -75,7 +75,7 @@ class SpeakerNamesTest(PeopleCase):
         (self.library / "회의_minutes.edited.md").unlink()   # 바탕의 회의록은 이 구조로 쓴 것이 아니어서 남겨졌다
         status, done = self.name({"B": "이바다"})
         self.assertEqual((status, done["message"]), (200, None))
-        for code, words in (("ko", "직접 고친 회의록"), ("en", "edited by hand"), ("ja", "手で直した"), ("zh", "手动修改")):
+        for code, words in (("ko", "직접 수정한 회의록"), ("en", "edited by hand"), ("ja", "手で直した"), ("zh", "手动修改")):
             with self.subTest(lang=code):
                 mine = self.file("회의_minutes.md") + f"내가 적은 줄 {code}\n"
                 (self.library / "회의_minutes.md").write_text(mine, encoding="utf-8")
@@ -256,7 +256,7 @@ class TermMasterTest(PeopleCase):
         for name in ("회의: 용어", "Z:evil", "a*b", "what?", 'a"b', "a<b", "a>b", "a|b", "NUL", "con", "COM1", "nul.old"):
             with self.subTest(name):
                 status, answer = self.post("/api/terms", {"name": name, "text": "말\n"})
-                self.assertEqual((status, answer["error"]), (409, "용어 마스터 이름으로 쓸 수 없습니다. 글자와 숫자로 짧게 적습니다 (예: proj)."))
+                self.assertEqual((status, answer["error"]), (409, "용어 마스터 이름으로 사용할 수 없습니다. 문자와 숫자로 짧게 입력하세요 (예: proj)."))
                 self.assertEqual(self.json("GET", "/api/terms?name=" + __import__("urllib.parse").parse.quote(name))[0], 409)
         self.assertEqual(sorted(p.name for p in self.data.rglob("*")), ["proj.txt", "terms"])
         self.assertEqual(self.json("GET", "/api/options")[1]["masters"], ["proj"])

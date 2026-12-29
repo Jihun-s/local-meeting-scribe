@@ -77,7 +77,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
   2. **마이크**: 「허용 요청」을 누릅니다. 내 목소리를 녹음하는 데 씁니다. 건너뛰어도 됩니다.
   3. **시험 녹음 5초**: 소리가 제대로 녹음되는지 확인합니다.
 
-- **Windows**: 따로 켜야 하는 권한이 없습니다. Windows 설정에서 마이크가 막혀 있으면 앱이 알려 주고 해당 설정 화면을 열어 줍니다.
+- **Windows**: 따로 켜야 하는 권한이 없습니다. Windows 설정에서 마이크가 차단돼 있으면 앱이 알려 줍니다. 앱에서 「설정 열기」를 누르면 해당 설정 화면이 열립니다.
 
 이미 있는 파일을 받아쓰기만 할 때는 권한이 필요 없습니다. 「파일 가져오기…」로 파일을 고르세요.
 
@@ -88,7 +88,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 | 선택지 | 준비할 것 |
 |---|---|
 | **Ollama (권장)** | [Ollama](https://ollama.com)를 설치하고, 앱에서 권장 모델 **`gemma4:12b`**(약 8GB)를 내려받습니다 |
-| Claude, Codex | 이 컴퓨터에 설치하고 로그인해 둔 Claude 또는 Codex 명령줄 도구 |
+| Claude, Codex | 이 컴퓨터에 설치하고 로그인해 둔 Claude 또는 Codex 명령줄 도구. Windows에서는 Claude, Codex 앱이어도 됩니다 |
 | API 키로 쓰는 서비스 | OpenAI, Claude, Gemini, Grok 중 하나의 API 키 |
 | OpenAI 호환 서버 | LM Studio, llama.cpp 같은 서버의 주소 |
 
@@ -96,7 +96,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 
 ### 업데이트와 제거
 
-업데이트해도 설정, 데이터, 녹화, 모델은 그대로 남습니다. 제거하면 프로그램과 앱만 지워집니다. 데이터, 녹화, 모델은 남겨 두고 어느 폴더에 있는지 알려 줍니다.
+업데이트해도 설정, 데이터, 녹화, 모델은 그대로 남습니다. 제거하면 프로그램과 앱만 지워집니다. 설정, 데이터, 녹화, 모델, 저장한 API 키는 남겨 두고, 폴더가 어디에 있는지 알려 줍니다. 설정까지 지우려면 제거 명령 뒤에 `--all`을 붙이세요.
 
 | | Mac | Windows |
 |---|---|---|
@@ -113,7 +113,7 @@ Mac에서는 앱 자체가 바뀌는 업데이트를 하면 녹화 권한을 다
 - **OpenAI나 Grok처럼 API 키를 쓰는 서비스도 되나요?** 됩니다. 설정에서 「API 키로 쓰는 서비스」를 고르고 OpenAI, Claude, Gemini, Grok 중 하나를 선택한 뒤, 그 서비스에서 만든 키를 붙여 넣으세요. 키는 이 PC의 비밀번호 보관함에 저장되고, 요금은 사용한 만큼 그 회사가 청구합니다. [자세히](docs/minutes.ko.md#api-키로-쓰는-서비스)
 - **설치 스크립트를 먼저 읽어 보고 싶어요.** Mac에서는 `curl -fsSL <위 주소> -o get.sh`로 내려받아 읽어 본 뒤 `bash get.sh`로 실행합니다. Windows에서는 릴리스 페이지의 `get.ps1`을 내려받아 읽어 보세요.
 - **(Mac) 권한 목록에 Meeting Scribe가 없어요.** 「녹화 준비」 화면에서 「Finder에서 앱 보기」를 누른 뒤, 권한 목록 아래의 `+`로 앱을 추가하거나 목록으로 끌어다 놓으세요.
-- **(Mac) 권한을 켰는데도 「안 됨」으로 나와요.** 업데이트나 재설치로 앱이 바뀐 뒤에 생길 수 있습니다. 스위치를 껐다 켜는 것으로는 해결되지 않습니다. 목록에서 Meeting Scribe를 선택해 「−」 버튼으로 지우고, 다시 추가해 켠 다음, 앱을 종료했다가 다시 여세요.
+- **(Mac) 권한을 켰는데도 「안 됨」으로 나와요.** 업데이트나 재설치로 앱이 바뀐 뒤에 이전 권한 기록이 남아서 생길 수 있습니다. 스위치를 껐다 켜는 것으로는 해결되지 않습니다. 「녹화 준비」 화면에서 「켜러 가기」를 한 번 누르면 「이전 권한 기록 지우고 다시 요청」 버튼이 나옵니다. 그 버튼을 누르고, 안내에 따라 Meeting Scribe를 다시 켠 다음, 앱을 종료했다가 다시 여세요.
 - **문제를 발견했어요.** 이 저장소에 이슈를 남겨 주세요. 이슈는 누구나 볼 수 있으니 회의 내용이나 키는 적지 마세요. 보안 문제는 저장소의 Security 탭 → 「Report a vulnerability」에서 비공개로 알려 주세요.
 
 다른 문제: [Mac](docs/install.ko.md#문제-해결) · [Windows](docs/install-windows.ko.md#문제-해결)

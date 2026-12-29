@@ -88,7 +88,7 @@ def listing():
     try:
         done = subprocess.run(record.command("--targets"), capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as e:
-        raise Unavailable(f"녹화 실행 파일을 부르지 못했습니다: {e}") from None
+        raise Unavailable(f"녹화 실행 파일을 실행하지 못했습니다: {e}") from None
     if done.returncode != 0:
         raise Unavailable((done.stderr.strip() or done.stdout.strip() or f"종료 코드 {done.returncode}").splitlines()[0])
     try:
@@ -96,7 +96,7 @@ def listing():
     except ValueError:
         data = None
     if not isinstance(data, dict) or not all(isinstance(data.get(k), list) for k in ("displays", "apps", "windows")):
-        raise Unavailable(f"녹화 실행 파일의 답을 읽지 못했습니다. {words.reinstall()}")
+        raise Unavailable(f"녹화 실행 파일의 응답을 읽지 못했습니다. {words.reinstall()}")
     return data
 
 

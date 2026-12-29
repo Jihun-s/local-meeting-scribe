@@ -42,7 +42,7 @@ WAIT_SERVER, WAIT_STOP = 30, 20
 def texts():
     """창과 알림 영역 메뉴의 글. shell.ps1은 ASCII로만 쓰고 글은 여기서 준다."""
     return {"title": "Meeting Scribe", "open": "창 열기", "browser": "브라우저로 열기", "start": "녹화 시작 (소리만)", "stop": "녹화 끝내기", "quit": "끝내기",
-            "recording": "녹화 중", "hidden": "창을 닫아도 알림 영역에 남아 있습니다. 녹화는 이어집니다. 끝내려면 아이콘을 오른쪽 단추로 눌러 「끝내기」.",
+            "recording": "녹화 중", "hidden": "창을 닫아도 앱은 알림 영역에 남아 있고 녹화도 계속됩니다. 종료하려면 아이콘을 오른쪽 클릭하고 「끝내기」를 누르세요.",
             "updateTitle": "Meeting Scribe 업데이트", "updateChecking": "업데이트를 확인하는 중입니다…",
             "updateNewer": "새 버전({0})이 있습니다. 현재 버전은 {1}입니다.", "updateNewerOnly": "새 버전({0})이 있습니다.",
             "updateCurrent": "최신 버전을 사용하고 있습니다({0}).",
@@ -88,20 +88,20 @@ def why(found):
     if not found["runtime"]:
         return "이 PC에 WebView2 런타임이 없어 앱 창 대신 브라우저로 엽니다."
     if not found["dlls"]:
-        return "앱 창에 필요한 파일(WebView2)이 없어 브라우저로 엽니다. 설치를 다시 실행하면 받습니다."
+        return "앱 창에 필요한 파일(WebView2)이 없어 브라우저로 엽니다. 설치 명령을 다시 실행하면 내려받습니다."
     if found["marked"]:
-        return "앱 창에 필요한 파일에 Windows가 「웹에서 받음」 표시를 붙여 두어 브라우저로 엽니다."
+        return "앱 창에 필요한 파일에 Windows의 「웹에서 받음」 표시가 있어 브라우저로 엽니다."
     return ""
 
 
 def script_text(url, source):
     """PowerShell에 표준 입력으로 넘길 글자: 주소 한 줄 + shell.ps1"""
     if not ADDRESS.match("[앱] " + url):
-        raise ValueError("서버의 주소가 약속한 꼴이 아닙니다")
+        raise ValueError("서버 주소의 형식이 올바르지 않습니다")
     try:
         source.encode("ascii")
     except UnicodeEncodeError:
-        raise ValueError("shell.ps1은 ASCII로만 씁니다") from None
+        raise ValueError("shell.ps1에는 ASCII 문자만 쓸 수 있습니다") from None
     return f"$ScribeUrl = '{url}'\n{source}"
 
 
@@ -111,7 +111,7 @@ def powershell_command(exe):
 
 UPDATE_DONE = "Enter를 누르면 이 창이 닫힙니다"
 REINSTALL = "인터넷에서 최신 버전을 다시 설치할까요? 회의 자료와 설정은 유지됩니다."
-UPDATE_HERE = "저장소에서 돌리는 중이라 여기서는 업데이트하지 않습니다. git pull 로 받으세요."
+UPDATE_HERE = "git 저장소에서 실행 중이라 여기서는 업데이트할 수 없습니다. git pull을 실행하세요."
 
 
 def can_update(folder):
@@ -357,7 +357,7 @@ def run_once(signals, selftest):
         window = start_window(url, how, found, signals, selftest)
     except (OSError, ValueError) as e:
         stop_server(server)
-        return broken(f"앱 창을 띄우지 못했습니다: {e}", selftest)
+        return broken(f"앱 창을 열지 못했습니다: {e}", selftest)
     lines_of(window.stdout, said, "window")
     say(f"pids {server.pid} {window.pid}")
     outcome = "quit"
@@ -401,7 +401,7 @@ def run_once(signals, selftest):
 def main(argv):
     selftest = "--selftest" in argv
     if sys.platform != "win32":
-        print("Windows에서만 돕니다.", file=sys.stderr)
+        print("Windows에서만 실행할 수 있습니다.", file=sys.stderr)
         return 64
     signals = Signals()
     if not signals.first():

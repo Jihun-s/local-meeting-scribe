@@ -10,6 +10,7 @@ Windows는 PC 소리를 잡는 데 묻지 않고 마이크도 앱마다 켜지 �
 """
 import math
 import os
+import plistlib
 import re
 import shutil
 import subprocess
@@ -32,6 +33,9 @@ TITLE = {"screen": "화면 및 시스템 오디오 녹음", "mic": "마이크"}
 SILENT_DB = -60.0  # 트랙의 가장 큰 소리가 이보다 작으면 소리가 없는 것으로 본다
 SOUND = "/System/Library/Sounds/Glass.aiff"
 WIN_SETTINGS = {"mic": "ms-settings:privacy-microphone", "sound": "ms-settings:sound"}   # Windows 설정 앱의 그 쪽을 여는 주소
+TCC = {"screen": "ScreenCapture"}   # tccutil이 아는 이름. 마이크는 macOS가 묻는 창에서 허용하면 기록이 새로 적히므로 지우지 않는다
+TCCUTIL = "/usr/bin/tccutil"
+_IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]*")
 MARK = "setup-tried"   # Windows: 시험 녹음을 해 봤다는 표시(빈 파일). 이 PC의 설정 폴더에 둔다
 
 
@@ -123,6 +127,38 @@ def reveal_host(path=None):
     return True
 
 
+def bundle_id(app):
+    """그 앱(꾸러미)의 번들 식별자. 앱의 Info.plist에서 읽는다. 읽지 못하거나 글자·숫자·점·줄표 말고 다른 것이 섞였으면 None"""
+    if not app:
+        return None
+    try:
+        with open(Path(app) / "Contents" / "Info.plist", "rb") as f:
+            found = plistlib.load(f).get("CFBundleIdentifier")
+    except Exception:   # 없는 파일, plist가 아닌 파일, 사전이 아닌 plist
+        return None
+    return found if isinstance(found, str) and _IDENTIFIER.fullmatch(found) else None
+
+
+def forget(kind, app=None):
+    """그 앱의 이전 권한 기록을 지운다 (Mac, 화면 녹화만). 지웠으면 True.
+
+    macOS는 권한을 준 앱의 지문을 함께 적어 둔다. 개발자 서명이 없는 앱은 실행 파일이 바뀌면(업데이트, 재설치) 그 지문과 맞지 않게 되어,
+    설정의 목록에는 켜져 있는데 권한은 없는 것으로 나온다. 목록의 스위치는 허용 여부만 바꾸고 지문은 그대로 둔다.
+    기록을 지우면 다음에 켤 때 지금 앱의 지문으로 새로 적힌다. 그 앱의 그 권한만 지운다.
+    """
+    service = TCC.get(kind)
+    if words.SYSTEM == "win" or not service:
+        return False
+    identifier = bundle_id(app or host_app_path())
+    if not identifier:
+        return False
+    try:
+        done = subprocess.run([TCCUTIL, "reset", service, identifier], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode == 0
+
+
 def interactive():
     return sys.stdin.isatty() and sys.stdout.isatty()
 
@@ -207,7 +243,7 @@ def ensure_mic(timeout=300, every=2):
     if now is None:
         return "unknown"
     if now == "nodevice":   # Windows: 꽂힌 녹음 장치가 없다. 설정에서 켤 것이 없으니 기다리지 않는다
-        print(f"  녹음 장치(마이크)가 없습니다. 마이크 없이 녹화합니다. 상대의 소리만 담깁니다.\n"
+        print(f"  녹음 장치(마이크)가 없습니다. 마이크 없이 녹화합니다. 상대방의 소리만 녹음됩니다.\n"
               f"  마이크나 헤드셋을 꽂은 뒤 확인하려면: {again()}", flush=True)
         return now
     if now == "unasked":
@@ -233,7 +269,7 @@ def ensure_mic(timeout=300, every=2):
     if ok:
         print("  → 허용됨", flush=True)
         return "granted"
-    print(f"  마이크 없이 녹화합니다. 상대의 소리만 담깁니다. 나중에 켜려면: {again()}")
+    print(f"  마이크 없이 녹화합니다. 상대방의 소리만 녹음됩니다. 나중에 켜려면: {again()}")
     return "denied"
 
 
@@ -321,7 +357,7 @@ def trial(seconds=5):
               + ("PC의 소리 장치가 켜져 있는지" if win else "Mac의 소리가 꺼져 있지 않은지") + " 확인하고 다시 해 보세요.")
     if mic is None:
         print("  마이크: 트랙이 없습니다. " + ("마이크가 꽂혀 있는지, 설정에서 켜져 있는지 확인하세요." if win else "마이크 권한과 입력 장치를 확인하세요.")
-              + " (이대로면 상대의 소리만 담깁니다)")
+              + " (이 상태로는 PC에서 나는 소리만 녹음됩니다)")
     elif mic <= SILENT_DB:
         print("  마이크: 트랙은 있지만 소리가 없습니다. 입력 장치와 음소거를 확인하세요.")
     else:

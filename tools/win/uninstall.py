@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import install  # noqa: E402
 
-USAGE = "쓰는 법: uninstall.cmd [--all] [--yes]"
+USAGE = "사용법: uninstall.cmd [--all] [--yes]"
 LEFT = 10
 
 
@@ -53,13 +53,13 @@ def plan(everything=False, env=None, own=None):
     out = {"links": [Path(s) for s in note.get("shortcuts", []) if isinstance(s, str) and s.lower().endswith(".lnk") and Path(s).is_file()],
            "program": None, "why": "", "users": [], "note": install.note_path(env), "cache": cache_dir(env), "config": install.config_dir(env) if everything else None}
     if (folder / ".git").exists():
-        out["why"] = f"git 저장소라서 두었습니다: {folder}"
+        out["why"] = f"git 저장소이므로 그대로 두었습니다: {folder}"
     elif not folder.is_dir():
         out["why"] = f"프로그램 폴더가 없습니다: {folder}"
     elif not install.is_program(folder):
-        out["why"] = f"이 프로그램의 폴더가 아니라서 두었습니다: {folder}"
+        out["why"] = f"이 프로그램의 폴더가 아니라서 그대로 두었습니다: {folder}"
     elif not install.names(folder / "MANIFEST"):   # 설치가 놓은 폴더에는 늘 있다
-        out["why"] = f"파일 목록(MANIFEST)이 없어 무엇이 이 프로그램의 것인지 알 수 없습니다. 폴더를 두었습니다. 필요 없으면 직접 지우세요: {folder}"
+        out["why"] = f"파일 목록(MANIFEST)이 없어 어떤 파일이 이 프로그램의 것인지 알 수 없습니다. 폴더는 그대로 두었습니다. 필요 없으면 직접 지우세요: {folder}"
     else:
         out["program"], out["users"] = folder, users_files(folder, out["cache"])
     return out
@@ -82,11 +82,11 @@ def user_things(env=None):
     home = Path(env.get("USERPROFILE") or Path.home())
     now = places()
     if not now:
-        spots = [("데이터 폴더(기본 자리)", home / "meeting-scribe-data"), ("녹화 폴더(기본 자리)", home / "Videos" / "meeting-scribe")]
+        spots = [("데이터 폴더(기본 위치)", home / "meeting-scribe-data"), ("녹화 폴더(기본 위치)", home / "Videos" / "meeting-scribe")]
         now = [f"{title}: {path}" for title, path in spots if path.exists()]
-        now.append("데이터 폴더·회의 보관함·녹화 폴더를 옮겨 두었다면 그 자리에 그대로 있습니다.")
+        now.append("데이터 폴더, 회의 보관함, 녹화 폴더를 다른 곳으로 옮겼다면 그곳에 그대로 있습니다.")
     models = Path(env.get("HF_HOME") or home / ".cache" / "huggingface") / "hub"
-    return now + ([f"받은 모델: {models}"] if models.exists() else [])
+    return now + ([f"내려받은 모델: {models}"] if models.exists() else [])
 
 
 def walk(folder, skip=()):
@@ -183,12 +183,12 @@ def remove(todo, own=None):
         else:
             code = LEFT if mine else 0
             if set(walk(folder, later)[0]) - set(users):
-                say(f"  다 지우지 못했습니다(쓰는 중인 파일이 있습니다): {folder}")
+                say(f"  일부 파일을 지우지 못했습니다(사용 중인 파일이 있습니다): {folder}")
             else:
-                say(f"  지웠습니다: {what}" + (" (남은 것은 이 창이 닫히며 지웁니다)" if mine else ""))
+                say(f"  지웠습니다: {what}" + (" (남은 파일은 이 창이 닫힐 때 지웁니다)" if mine else ""))
         if users:
             say(f"  직접 넣은 파일이 있어 폴더를 남겼습니다: {few(folder, users)}")
-            say("  그 자리에 다시 설치하려면 먼저 그 파일들을 다른 곳으로 옮기세요.")
+            say("  같은 위치에 다시 설치하려면 먼저 이 파일들을 다른 곳으로 옮기세요.")
     elif todo["why"]:
         say("  " + todo["why"])
     if todo["config"]:
@@ -209,14 +209,14 @@ def main(argv=None, own=None, ask=input):
     args = list(sys.argv[1:] if argv is None else argv)
     for a in args:
         if a not in ("--all", "--yes"):
-            print(f"모르는 옵션입니다: {a}\n{USAGE}", file=sys.stderr, flush=True)
+            print(f"알 수 없는 옵션입니다: {a}\n{USAGE}", file=sys.stderr, flush=True)
             return 2
     own = Path(own) if own else HERE.parents[1]
     if running():
-        say("앱이 켜져 있습니다. 알림 영역의 아이콘에서 「끝내기」를 한 뒤 다시 하세요.")
+        say("앱이 켜져 있습니다. 알림 영역의 아이콘을 오른쪽 클릭해 「끝내기」를 누른 뒤 다시 실행하세요.")
         return 1
     todo = plan("--all" in args, own=own)
-    say("[제거] 지우는 것")
+    say("[제거] 지울 항목")
     for link in todo["links"]:
         say(f"  바로 가기: {link}")
     say(f"  프로그램: {todo['program']}{' 안의 프로그램 파일' if todo['users'] else ''}" if todo["program"] else f"  프로그램: 지우지 않습니다. {todo['why']}")
@@ -224,11 +224,11 @@ def main(argv=None, own=None, ask=input):
         say(f"  앱의 캐시: {todo['cache']}")
     if todo["config"]:
         say(f"  설정: {todo['config']}")
-    say("[제거] 두는 것 (필요 없으면 직접 지웁니다)")
+    say("[제거] 남겨 둘 항목 (필요 없으면 직접 지우세요)")
     if todo["users"]:
         say(f"  직접 넣은 파일이 있어 폴더는 남깁니다: {few(todo['program'], todo['users'])}")
     if not todo["config"]:
-        say(f"  설정: {install.config_dir()}  (--all을 주면 지웁니다)")
+        say(f"  설정: {install.config_dir()}  (--all을 붙이면 지웁니다)")
     for line in user_things():
         say(f"  {line}")
     if "--yes" not in args:

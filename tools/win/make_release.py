@@ -23,7 +23,7 @@ NAME = "local-meeting-scribe-win-x64.zip"
 SKIP_DIRS = (".", "tests/", "dist/", "shell/mac/", "recorder/mac/")   # ".": git 설정 같은 숨긴 파일과 폴더
 SKIP_NAMES = ("requirements-mac.txt", "tools/win/make_release.py", "tools/win/make_icon.py")
 PAGES = re.compile(r"(README(\.[\w-]+)?|THIRD-PARTY-NOTICES)\.md")   # 맨 위의 .md 가운데 받는 사람이 읽는 것
-USAGE = "쓰는 법: make_release.py [--out <폴더>] [--dirty]"
+USAGE = "사용법: make_release.py [--out <폴더>] [--dirty]"
 
 
 def for_readers(paths):
@@ -86,13 +86,13 @@ def build(out, dirty=False, root=ROOT):
     """돌려주는 것: 만든 파일들"""
     root, out = Path(root), Path(out)
     if not dirty and git("status", "--porcelain", root=root).strip():
-        raise SystemExit("커밋하지 않은 것이 있습니다. 커밋한 뒤에 만드세요 (시험으로 만들 때만 --dirty).")
+        raise SystemExit("커밋하지 않은 변경이 있습니다. 커밋한 뒤 다시 실행하세요 (시험용으로 만들 때만 --dirty를 붙입니다).")
     paths = pick(git("ls-files", "-z", *(["-c", "-o", "--exclude-standard"] if dirty else []), root=root).decode("utf-8").split("\0"))   # dirty: 아직 담지 않은 새 파일도
     paths = [p for p in paths if p]
     files = working(paths, root) if dirty else committed(paths, root)
     missing = sorted(set(paths) - set(files))
     if missing or "tools/win/install.py" not in files or "get.ps1" not in files:
-        raise SystemExit(f"묶음에 들어갈 파일이 없습니다: {', '.join(missing) or 'tools/win/install.py, get.ps1'}")
+        raise SystemExit(f"zip에 넣을 파일이 없습니다: {', '.join(missing) or 'tools/win/install.py, get.ps1'}")
     data = pack(files)
     out.mkdir(parents=True, exist_ok=True)
     made = [out / NAME, out / (NAME + ".sha256"), out / "get.ps1"]
@@ -111,11 +111,11 @@ def main(argv):
         elif a == "--dirty":
             dirty = True
         else:
-            print(f"모르는 옵션입니다: {a}\n{USAGE}", file=sys.stderr)
+            print(f"알 수 없는 옵션입니다: {a}\n{USAGE}", file=sys.stderr)
             return 2
     for path in build(out, dirty):
         print(f"  {path}  ({path.stat().st_size:,} 바이트)")
-    print("올리기: Mac이 만든 같은 판의 릴리스에 이 셋을 더합니다(gh release upload).")
+    print("올리기: Mac이 만든 같은 버전의 릴리스에 이 파일 세 개를 추가합니다(gh release upload).")
     return 0
 
 

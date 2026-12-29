@@ -313,7 +313,7 @@ def _register():
         proc = WNDPROC(lambda hwnd, msg, wparam, lparam: user32.DefWindowProcW(hwnd, msg, wparam, lparam))
         wc = WNDCLASSW(0, proc, 0, 0, kernel32.GetModuleHandleW(None), None, None, gdi32.CreateSolidBrush(BORDER_COLOR), None, "ScribeFlashBorder")
         if not user32.RegisterClassW(ctypes.byref(wc)):
-            raise OSError("테두리 창의 틀을 등록하지 못했습니다")
+            raise OSError("테두리 창의 클래스를 등록하지 못했습니다")
         _border_class.update(proc=proc, wc=wc)   # 지워지지 않게 붙들어 둔다
     return _border_class["wc"].lpszClassName
 
@@ -372,7 +372,7 @@ class Canvas:
         self.bitmap = gdi32.CreateDIBSection(self.dc, ctypes.byref(head), 0, ctypes.byref(bits), None, 0)
         if not self.bitmap:
             self.close()
-            raise OSError(f"그림을 받을 자리를 만들지 못했습니다 ({width}×{height})")
+            raise OSError(f"화면을 받을 메모리를 준비하지 못했습니다 ({width}×{height})")
         self.old = gdi32.SelectObject(self.dc, self.bitmap)
         self.pixels = np.ctypeslib.as_array(ctypes.cast(bits, P(ctypes.c_uint8)), (height, width, 4))
 

@@ -36,14 +36,14 @@ class Local:
             self.proc = subprocess.Popen([str(exe), "serve"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                          stderr=subprocess.DEVNULL, env={**os.environ, "OLLAMA_HOST": urlparse(url).netloc})
         except OSError as e:
-            raise Refused(f"Ollama 서버를 띄우지 못했습니다: {e}") from e
+            raise Refused(f"Ollama 서버를 시작하지 못했습니다: {e}") from e
         deadline = time.time() + wait
         while time.time() < deadline and self.proc.poll() is None:
             if connect.ollama_models(url, timeout=0.5) is not None:
                 return
             time.sleep(0.2)
         self.stop()
-        raise Refused("Ollama 서버가 뜨지 않았습니다. 터미널에서 ollama serve 를 실행해 무슨 말이 나오는지 확인해 주세요.")
+        raise Refused("Ollama 서버가 시작되지 않았습니다. 터미널에서 ollama serve 를 실행해 어떤 메시지가 나오는지 확인해 주세요.")
 
     def stop(self):
         proc, self.proc = self.proc, None

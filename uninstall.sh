@@ -15,12 +15,12 @@ main() {
       --all) all="all" ;;
       --yes|-y) yes=1 ;;
       -h|--help) sed -n '4,6p' "$HERE/uninstall.sh" | sed 's/^# \{0,1\}//'; return 0 ;;
-      *) print -u2 -- "모르는 옵션: $a  (--all, --yes)"; return 2 ;;
+      *) print -u2 -- "알 수 없는 옵션: $a  (--all, --yes)"; return 2 ;;
     esac
   done
   apps="$(usual_app_dir)"
   if running "$HERE" "$apps"; then
-    print -u2 -- "Meeting Scribe가 켜져 있습니다. 끝낸 뒤 다시 실행하세요."
+    print -u2 -- "Meeting Scribe가 실행 중입니다. 종료한 뒤 다시 실행하세요."
     return 1
   fi
   print -- "지울 것:"
@@ -57,10 +57,10 @@ main() {
   else
     print -- "  데이터 폴더(기본 ~/meeting-scribe-data), 녹화 폴더(기본 ~/Movies/meeting-scribe), 회의 보관함"
   fi
-  print -- "  모델: ~/.cache/huggingface/hub  (다른 도구와 같이 쓰는 자리. 받아쓰기 모델 약 3.1GB)"
-  [[ -z "$all" ]] && print -- "  이 PC의 설정: $(config_dir)/machine.toml  (--all 로 지운다)"
+  print -- "  모델: ~/.cache/huggingface/hub  (다른 도구와 함께 쓰는 위치. 받아쓰기 모델 약 3.1GB)"
+  [[ -z "$all" ]] && print -- "  이 PC의 설정: $(config_dir)/machine.toml  (--all 을 붙이면 지웁니다)"
   print -- "  저장한 API 키(있으면): 키체인의 「$SCRIBE_NAME」 항목. 「키체인 접근」 앱에서 지울 수 있습니다."
-  print -- "  로컬 LLM(Ollama)과 그 모델은 따로 깐 것이라 건드리지 않았습니다."
+  print -- "  로컬 LLM(Ollama)과 그 모델은 따로 설치한 것이라 건드리지 않았습니다."
   print -- "  macOS 권한 목록의 Meeting Scribe는 시스템 설정 → 개인정보 보호 및 보안에서 지울 수 있습니다."
 }
 main "$@"

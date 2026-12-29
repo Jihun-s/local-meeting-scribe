@@ -53,10 +53,10 @@ def get(url):
 def put(url, key):
     key = clean(key)
     if not may_send(url):
-        raise Unavailable("API 키는 https 주소에만 쓸 수 있습니다.")
+        raise Unavailable("API 키는 https 주소에만 사용할 수 있습니다.")
     store = _store()
     if store is None:
-        raise Unavailable("이 운영체제에는 API 키를 둘 보관함이 없습니다.")
+        raise Unavailable("이 운영체제에는 API 키를 저장할 보관함이 없습니다.")
     store.put(origin(url), key)
 
 
@@ -123,7 +123,7 @@ class KeychainStore:
     def put(self, name, key):
         self._call(["-i"], f'add-generic-password -U -s "{SERVICE}" -a "{name}" -w "{key}"\n')
         if self.get(name) != key:   # security -i 는 안에서 돈 명령이 실패해도 0으로 끝날 수 있다
-            raise Unavailable("키체인에 API 키를 보관하지 못했습니다. 키체인이 잠겨 있는지 확인하세요.")
+            raise Unavailable("키체인에 API 키를 저장하지 못했습니다. 키체인이 잠겨 있는지 확인하세요.")
 
     def drop(self, name):
         self._call(["delete-generic-password", "-s", SERVICE, "-a", name])
@@ -168,7 +168,7 @@ class CredentialStore:
         one = self._Credential(Type=self.GENERIC, TargetName=f"{SERVICE}:{name}", CredentialBlobSize=len(blob), Persist=self.THIS_PC, UserName="API key")
         one.CredentialBlob = self._ct.cast(self._ct.create_string_buffer(blob, len(blob)), self._ct.POINTER(self._ct.c_char))
         if not self._api.CredWriteW(self._ct.byref(one), 0):
-            raise Unavailable(f"자격 증명 관리자에 API 키를 보관하지 못했습니다 (오류 {self._ct.get_last_error()}).")
+            raise Unavailable(f"자격 증명 관리자에 API 키를 저장하지 못했습니다 (오류 {self._ct.get_last_error()}).")
 
     def drop(self, name):
         self._api.CredDeleteW(f"{SERVICE}:{name}", self.GENERIC, 0)

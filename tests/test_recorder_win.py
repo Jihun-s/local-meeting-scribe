@@ -945,7 +945,7 @@ class WindowGoneTest(RecorderCase):
         show = module("screen").user32.ShowWindowAsync
         proc = self.popen("--out", self.out, "--video", "--window", hwnd, "--no-mic", "--output-device", "없는 기기", "--stop-on-eof", stdin=subprocess.PIPE)
         lines = Lines(proc)
-        lines.until(lambda l: l.startswith("[PC 소리] 고른 스피커가 없어"))
+        lines.until(lambda l: l.startswith("[PC 소리] 선택한 스피커가 없어"))
         lines.until(lambda l: "[녹화 중]" in l)
         time.sleep(0.6)
         for command, state in ((6, "hidden"), (9, "on")):   # SW_MINIMIZE, SW_RESTORE
@@ -1441,7 +1441,7 @@ class OutputChoiceTest(unittest.TestCase):
         self.assertEqual(self.rec.pick_output(listing, None), (None, None))
         device, note = self.rec.pick_output(listing, "gone")
         self.assertIsNone(device)
-        self.assertEqual(note, "[PC 소리] 고른 스피커가 없어 기본 출력의 소리를 녹음합니다.")
+        self.assertEqual(note, "[PC 소리] 선택한 스피커가 없어 기본 스피커의 소리를 녹음합니다.")
 
 
 class FlashTest(RecorderCase):

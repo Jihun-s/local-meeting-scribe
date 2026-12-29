@@ -2,9 +2,9 @@
 
 **English** · [한국어](record.ko.md)
 
-This records on your own computer, not with the meeting tool’s recording feature, so it works when someone else hosts the meeting. It uses only what the system provides (Mac: ScreenCaptureKit; Windows: WASAPI and GDI) and installs no drivers or virtual audio devices.
+Recording is done on your own computer, not with the meeting tool’s recording feature, so it works even when someone else hosts the meeting. It uses only what the system provides (Mac: ScreenCaptureKit; Windows: WASAPI and GDI) and installs no drivers or virtual audio devices.
 
-> **The other people are not notified.** Say that you are recording when the meeting starts. If another company takes part, check first that recording is allowed.
+> **The other participants are not notified.** Tell them at the start of the meeting that you are recording. If another company takes part, check first that recording is allowed.
 
 In the app, use “Record audio only…” or “With screen…” ([app.md](app.md)). On the command line (`record.cmd` on Windows):
 
@@ -23,9 +23,9 @@ In the app, use “Record audio only…” or “With screen…” ([app.md](app
 - Other options: `--no-mic` (do not record your microphone), `--seconds N` (stop after N seconds). The microphone is the system’s default input when you start.
 - If you close the terminal window, the recording so far is still finished and saved.
 
-Recordings are large and are the meeting itself, so keep them in a folder on this computer and not in a synced one.
+Recordings are large and contain the whole meeting, so keep them in a folder on this computer and not in a synced one.
 
-## Carry on to the minutes
+## From recording to minutes in one go
 
 | `--then` | What follows the recording |
 |---|---|
@@ -48,14 +48,14 @@ If a later step fails, the recording is still there.
 
 | Track | Contents | Format |
 |---|---|---|
-| Audio 1 | What your computer plays (the other people) | AAC 48 kHz mono, 64 kbps |
+| Audio 1 | What your computer plays (the other participants) | AAC 48 kHz mono, 64 kbps |
 | Audio 2 | Your microphone | AAC, one or two channels, 64 kbps each |
 | Screen (`--video`) | The main display, up to 1920 pixels wide, 5 frames per second | H.264, about 800 kbps |
 
 - One hour takes about 60 MB for audio only (about 90 MB with a two-channel microphone) and about 400 MB with the screen.
-- The two voices are kept on separate tracks, and transcription reads both. Most players play only the first track. To hear your own voice, choose the second one, for example in VLC.
+- The two audio tracks are kept separate, and transcription reads both. Most players play only the first track. To hear your own voice, choose the second one, for example in VLC.
 - The file is written every 10 seconds, so if the program or the power fails, what was recorded until then remains.
-- The microphone stays the one you started with, unless you switch it on the recording card in the app. If it is unplugged, its track is filled with silence until it comes back, and computer audio continues.
+- The microphone stays the one you started with, unless you switch it on the recording card in the app. If it is disconnected, its track is filled with silence until it comes back, and computer audio continues.
 
 ## One window or one app
 
@@ -63,7 +63,7 @@ If a later step fails, the recording is still there.
 
 | Choice | What is captured |
 |---|---|
-| One window | Only that window, even when others cover it. Notifications are not captured. While the window is minimized (on a Mac also while it is hidden, on another desktop or behind a full-screen app), the picture stops; it continues when the window is back. Cover it with another window instead |
+| One window | Only that window, even when others cover it. Notifications are not captured. While the window is minimized (on a Mac also while it is hidden, on another desktop or behind a full-screen app), the picture stops; it continues when the window is back. To keep the window out of the way, cover it with another window instead of minimizing it |
 | One app (Mac only) | All windows of that app |
 | Entire screen | Everything visible on that display |
 
@@ -72,26 +72,26 @@ If a later step fails, the recording is still there.
 
 ## Permissions
 
-**Mac.** macOS asks you to turn on, by hand, every program that records the screen or audio. `./record.sh --setup` and the “Recording setup” screen in the app guide you through it.
+**Mac.** On macOS, you have to turn on the permission yourself for every program that records the screen or audio. `./record.sh --setup` and the “Recording setup” screen in the app guide you through it.
 
 | Step | What to do |
 |---|---|
-| 1. Screen & System Audio Recording | Turn on the app it names. This is needed for audio only, too |
+| 1. Screen & System Audio Recording | Turn on the app named in the instructions. This is needed for audio only, too |
 | 2. Microphone | Click “Allow” when macOS asks. If you refused before, it opens the settings. You can skip it and record without a microphone |
 | 3. Test recording, 5 seconds | It plays a sound, records, and tells you which tracks have sound. The test file is deleted |
 
 The permission belongs to **the app that runs the command** (Terminal, iTerm, or Meeting Scribe itself), so each one needs it once. If macOS quits the app and reopens it in step 1, run the same command once more.
 
-**Windows.** There is nothing to turn on, except that the microphone may be blocked under Settings → Privacy & security → Microphone.
+**Windows.** There are no permissions to turn on, but the microphone may be blocked under Settings → Privacy & security → Microphone.
 
 ## Troubleshooting
 
 Command-line messages are in Korean. These are the common ones.
 
 - `담지 못한 트랙: mic` (track not recorded: mic): there is no microphone permission or no input device. Run `--setup`. On a Mac, `--check` also shows the microphone in use.
-- `[마이크] … 연결이 끊겼습니다` (microphone disconnected): plug it in again and recording picks up.
+- `[마이크] … 연결이 끊겼습니다` (microphone disconnected): reconnect it and recording picks up again.
 - `소리가 한 번도 들어오지 않아 파일을 만들지 않았습니다` (no sound came in, so no file was made): you stopped immediately, or audio is not allowed. Run `--setup`.
-- `녹화 도구가 비정상 종료했습니다` (the recorder ended unexpectedly): what was recorded until then may be at the path it shows.
+- `녹화 도구가 비정상 종료했습니다` (the recording tool ended unexpectedly): what was recorded until then may be at the path it shows.
 - `[녹화 중단] …` (recording interrupted): the reason follows, for example a full disk. What was recorded until then is saved.
-- `놓친 샘플 N개` (N samples missed): the disk or CPU was too busy. If the number is large, close other programs.
-- The recorder is missing: run the installer again.
+- `놓친 샘플 N개` (N samples missed): the disk or CPU was too busy, so some audio was not recorded. If the number is large, close other programs.
+- If a message says the recording tool is missing, install the program again.

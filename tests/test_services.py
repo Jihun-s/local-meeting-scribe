@@ -179,7 +179,7 @@ class AnswerTest(ServiceCase):
                 self.fake(key, (200, answer))
                 with self.assertRaises(brain.BrainError) as e:
                     self.make(key).ask("s", "u")
-                self.assertIn("거절", str(e.exception))
+                self.assertIn("거부", str(e.exception))
 
     def test_an_answer_cut_short_is_kept_if_there_is_any(self):
         """끊긴 글은 부르는 쪽이 읽지 못하면 작게 나눠 다시 묻는다. 아무 글도 없이 끊겼으면 그 까닭을 말한다."""
@@ -193,7 +193,7 @@ class AnswerTest(ServiceCase):
                 self.fake(key, (200, answer("")))
                 with self.assertRaises(brain.BrainError) as e:
                     self.make(key).ask("s", "u")
-                self.assertIn("길이 상한", str(e.exception))
+                self.assertIn("길이 제한", str(e.exception))
 
     def test_an_answer_of_another_shape_is_an_error_not_a_crash(self):
         for key in services.SERVICES:
@@ -257,7 +257,7 @@ class RefusedTest(ServiceCase):
         keys.drop(server.url)
         with self.assertRaises(brain.BrainError) as e:
             self.make("openai-api").ask("s", "u")
-        self.assertIn("보관된 API 키가 없습니다", str(e.exception))
+        self.assertIn("저장된 API 키가 없습니다", str(e.exception))
         self.assertEqual(server.asked, [])
 
 
@@ -290,7 +290,7 @@ class AskAgainTest(ServiceCase):
         with self.assertRaises(brain.BrainError) as e:
             self.make("openai-api", secret=KEY, retries=0).ask("s", "u")
         self.assertEqual((len(server.asked), self.slept), (1, []))
-        self.assertIn("몰려", str(e.exception))
+        self.assertIn("요청이 많아", str(e.exception))
 
     def test_a_value_the_service_does_not_take_is_left_out(self):
         """문서와 실제가 다를 때: 우리가 보낸 값의 이름을 대며 거절하면 그것만 빼고 다시 묻는다. 형식은 글로 적는다. 다음부터는 처음부터 뺀다."""

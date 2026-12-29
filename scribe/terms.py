@@ -164,9 +164,9 @@ def check(terms):
     for t in terms:
         for alias in t.aliases:
             if alias in canon:
-                problems.append(f"「{alias}」: 「{t.canonical}」의 잘못된 표기로 적혀 있지만 다른 용어의 정식 표기다. 바꾸지 않는다")
+                problems.append(f"「{alias}」: 「{t.canonical}」의 잘못된 표기로 등록돼 있지만 다른 용어의 정식 표기입니다. 바꾸지 않습니다")
             elif owner.setdefault(alias, t.canonical) != t.canonical:
-                problems.append(f"「{alias}」: 「{owner[alias]}」와 「{t.canonical}」 양쪽에 적혀 있다. 먼저 나온 「{owner[alias]}」로 바꾼다")
+                problems.append(f"「{alias}」: 「{owner[alias]}」와 「{t.canonical}」 양쪽에 등록돼 있습니다. 먼저 나온 「{owner[alias]}」로 바꿉니다")
             if len(alias) == 1:
-                problems.append(f"「{alias}」: 한 글자짜리 표기라 엉뚱한 곳을 바꿀 수 있다")
+                problems.append(f"「{alias}」: 한 글자짜리 표기라서 의도하지 않은 곳이 바뀔 수 있습니다")
     return problems

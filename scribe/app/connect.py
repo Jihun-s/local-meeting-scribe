@@ -136,7 +136,7 @@ def service_connect(key, secret, model):
     try:
         secret = keys.clean(secret) if secret.strip() else keys.get(url)
         if not secret:
-            raise Refused("API 키를 넣으세요.")
+            raise Refused("API 키를 입력하세요.")
         _probe({**conf["brain"], "provider": key, "model": model}, secret)
         keys.put(url, secret)
     except keys.Unavailable as e:
@@ -184,7 +184,7 @@ def vendor_connect(key, on):
     except brain.BrainError as e:
         raise Refused(f"{e}\n{words.vendor_login(vendor['name'], vendor['command'], vendor['status'], vendor['login'])}") from e
     if not reply.strip():
-        raise Refused(f"{vendor['name']}가 빈 답을 보냈습니다. 로그인돼 있는지 확인하세요.")
+        raise Refused(f"{vendor['name']}가 빈 응답을 보냈습니다. 로그인돼 있는지 확인하세요.")
     home.write_table("vendors", {"connected": sorted([*connected, key])})
     return status()
 
@@ -200,7 +200,7 @@ def save(values):
     secret = values.pop("key", "")   # 여기서 뺀다: 아래에서 values를 설정 파일에 쓴다
     conf = {**settings.load()["brain"], **values}
     if conf["provider"] not in PROVIDERS:
-        raise Refused(f"모르는 연결 방식입니다: {conf['provider']}")
+        raise Refused(f"알 수 없는 연결 방식입니다: {conf['provider']}")
     if conf["provider"] in vendors.VENDORS:
         try:
             vendors.conf(conf, conf["provider"], conf["model"])   # 도구가 있는지, 아는 모델인지
@@ -219,7 +219,7 @@ def save(values):
         home.write_table("brain", {**values, "model": model, "base_url": "", "allow_remote": False})
         return settings.load()["brain"]
     if conf["provider"] == "command" and not conf["command"]:
-        raise Refused(f"명령 방식은 설정 파일에 명령을 직접 적어야 고를 수 있습니다: {home.machine_config_path()}")
+        raise Refused(f"명령 방식은 설정 파일에 명령을 직접 입력해야 선택할 수 있습니다: {home.machine_config_path()}")
     if len(conf["model"]) > 200 or not _one_line(conf["model"] + conf["base_url"]):
         raise Refused("모델 이름이나 주소를 읽지 못했습니다.")
     url = conf["base_url"]
@@ -233,11 +233,11 @@ def save(values):
             raise Refused(f"{parsed.hostname}는 이 PC가 아닌 주소입니다. 회의 내용이 해당 서버를 거칩니다. 확인란을 켠 뒤 다시 연결하세요.")
     if secret.strip():
         if conf["provider"] != "openai" or not url:
-            raise Refused("이 연결 방식에는 API 키를 쓰지 않습니다.")
+            raise Refused("이 연결 방식에는 API 키를 사용하지 않습니다.")
         try:
             secret = keys.clean(secret)
             if not keys.may_send(url):
-                raise Refused("API 키는 https 주소에만 쓸 수 있습니다.")
+                raise Refused("API 키는 https 주소에만 사용할 수 있습니다.")
             _probe({**conf, **values}, secret)
             keys.put(url, secret)
         except keys.Unavailable as e:
@@ -252,7 +252,7 @@ def check(conf=None):
     try:
         made = brain.make(conf)
         if made is None:
-            return {"ok": False, "error": "연결 방식을 아직 고르지 않았습니다."}
+            return {"ok": False, "error": "연결 방식을 아직 선택하지 않았습니다."}
         t0 = time.time()
         reply = made.ask("This is a connection test.", "Reply with the single word OK.")
     except brain.BrainError as e:

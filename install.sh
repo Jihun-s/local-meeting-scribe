@@ -16,7 +16,7 @@ for a in "$@"; do
     --open) OPEN=1 ;;
     --no-open) NOOPEN=1 ;;
     -h|--help) sed -n '4,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) print -u2 -- "모르는 옵션: $a  (--no-models, --open, --no-open)"; exit 2 ;;
+    *) print -u2 -- "알 수 없는 옵션: $a  (--no-models, --open, --no-open)"; exit 2 ;;
   esac
 done
 check_mac "$(uname -sm)" "$(sw_vers -productVersion)"
@@ -24,28 +24,28 @@ check_mac "$(uname -sm)" "$(sw_vers -productVersion)"
 print -- "[설치] 1/5 Python 환경"
 VENV="$(make_venv "$DIR")"
 
-print -- "[설치] 2/5 패키지 (고정된 판. 처음에는 몇 분 걸립니다)"
+print -- "[설치] 2/5 패키지 (고정된 버전. 처음에는 몇 분 걸립니다)"
 # --no-deps: mlx-whisper가 요구하지만 실행에는 쓰지 않는 torch를 받지 않는다
 "$VENV/bin/python" -m pip install -q --disable-pip-version-check --no-deps -r "$DIR/requirements-mac.txt"
 settle_venv "$DIR" "$VENV"
 
 print -- "[설치] 3/5 녹화 도구와 앱"
 if ! "$DIR/recorder/mac/build.sh"; then
-  print -- "  녹화 도구가 없습니다. 받아쓰기와 회의록은 그대로 쓸 수 있습니다."
+  print -- "  녹화 도구가 없습니다. 받아쓰기와 회의록은 그대로 사용할 수 있습니다."
 fi
 APP="$DIR/shell/mac/$SCRIBE_APP"
 if ! "$DIR/shell/mac/build.sh"; then
-  print -- "  앱이 없습니다. 명령줄과 브라우저 화면($DIR/scribe.sh app)은 그대로 쓸 수 있습니다."
+  print -- "  앱이 없습니다. 명령줄과 브라우저 화면($DIR/scribe.sh app)은 그대로 사용할 수 있습니다."
 fi
 
 print -- "[설치] 4/5 모델"
 if (( MODELS )); then
-  "$DIR/scribe.sh" models || print -- "  모델을 다 받지 못했습니다. 처음 받아쓸 때 다시 받습니다."
+  "$DIR/scribe.sh" models || print -- "  모델을 모두 내려받지 못했습니다. 처음 받아쓸 때 다시 내려받습니다."
 else
-  print -- "  건너뜀. 처음 받아쓸 때 받습니다 (약 3.1GB)."
+  print -- "  건너뜁니다. 처음 받아쓸 때 내려받습니다 (약 3.1GB)."
 fi
 
-print -- "[설치] 5/5 앱 놓기"
+print -- "[설치] 5/5 앱 설치"
 PLACED="" HOW=""
 if [[ -d "$APP" ]]; then
   APPS="$(usual_app_dir)"
@@ -63,9 +63,9 @@ print -- "[설치 완료] Meeting Scribe $(cat "$DIR/VERSION" 2>/dev/null)"
 if [[ -n "$PLACED" ]]; then
   print -- "  앱: $PLACED${APPS:+   (Spotlight나 이 응용 프로그램 폴더에서 「Meeting Scribe」)}"
   case "$HOW" in
-    new) print -- "  녹화에 필요한 macOS 권한은 앱의 「녹화 준비」 화면이 차례로 안내합니다(처음이면 그 화면부터 열립니다)." ;;
+    new) print -- "  녹화에 필요한 macOS 권한은 앱의 「녹화 준비」 화면에서 순서대로 안내합니다(처음이면 그 화면부터 열립니다)." ;;
     changed) print -- "  앱이 새 버전으로 바뀌었습니다. macOS에서 녹화 권한을 다시 켜야 할 수 있습니다."
-             print -- "  녹화가 안 되면: 시스템 설정 → 개인정보 보호 및 보안 → 「화면 및 시스템 오디오 녹음」에서 Meeting Scribe를 지우고(−), 앱의 「녹화 준비」 화면에서 다시 허용하세요." ;;
+             print -- "  녹화가 안 되면 앱의 「녹화 준비」 화면에서 「이전 권한 기록 지우고 다시 요청」을 누르고, 안내에 따라 다시 켜세요." ;;
   esac
 fi
 # 브라우저로 받은 묶음이면 macOS가 표시를 붙여 두고 서명 없는 실행 파일을 막는다. 표시는 지우지 않고(받은 사람이 정한다),
@@ -77,13 +77,13 @@ if quarantined "$DIR/recorder/mac/scribe-record" || { [[ -z "$FROM_APP" && -n "$
   MARKED=1
   print -- "  macOS가 이 실행 파일들을 막을 수 있습니다(브라우저로 받은 파일이라는 표시가 붙어 있습니다)."
   if [[ -n "$FROM_APP" ]]; then
-    print -- "  받은 것을 믿는다면 표시를 지우세요:  xattr -dr com.apple.quarantine \"$DIR\""
+    print -- "  내려받은 파일을 신뢰한다면 표시를 제거하세요:  xattr -dr com.apple.quarantine \"$DIR\""
   else
-    print -- "  받은 것을 믿는다면 표시를 지운 뒤 앱을 여세요:  xattr -dr com.apple.quarantine \"$DIR\"${PLACED:+ \"$PLACED\"}"
+    print -- "  내려받은 파일을 신뢰한다면 표시를 제거한 뒤 앱을 여세요:  xattr -dr com.apple.quarantine \"$DIR\"${PLACED:+ \"$PLACED\"}"
   fi
 fi
-print -- "  회의록까지 만들려면 로컬 LLM을 붙입니다: 앱의 설정 화면, 또는 $DIR/scribe.sh brain setup"
-print -- "  명령줄: $DIR/scribe.sh --help   업데이트: 설치할 때 쓴 명령을 다시 실행   제거: $DIR/uninstall.sh"
+print -- "  회의록까지 만들려면 AI 모델을 연결하세요: 앱의 설정 화면, 또는 $DIR/scribe.sh brain setup"
+print -- "  명령줄: $DIR/scribe.sh --help   업데이트: 설치할 때 사용한 명령을 다시 실행   제거: $DIR/uninstall.sh"
 if (( OPEN && ! NOOPEN && ! MARKED )) && [[ -z "$FROM_APP" && -n "$PLACED" ]]; then
   open "$PLACED" || true
 fi

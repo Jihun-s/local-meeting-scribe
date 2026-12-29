@@ -71,6 +71,22 @@ class WordingTest(unittest.TestCase):
                 self.assertIsNone(re.search(r"(밖|바깥|외부)으?로 (나가|나갑|나간)|[Nn]othing leaves", (ROOT / name).read_text(encoding="utf-8")))
 
 
+class WindowsSettingsNameTest(unittest.TestCase):
+    """마이크가 막혔을 때 켜라고 하는 두 스위치. Windows 11의 설정에 적힌 이름과 다르면 그 화면에서 찾지 못한다"""
+    NAMES = {"ko": ("마이크 액세스", "데스크톱 앱이 마이크에 액세스하도록 허용"),
+             "en": ("Microphone access", "Let desktop apps access your microphone"),
+             "ja": ("マイクへのアクセス", "デスクトップ アプリにマイクへのアクセスを許可する"),
+             "zh": ("麦克风访问", "允许桌面应用访问麦克风")}   # 「麦克风访问权限」은 Windows 10의 이름
+
+    def test_the_switches_are_called_what_windows_calls_them(self):
+        for code, names in self.NAMES.items():
+            with self.subTest(code):
+                text = (STATIC / f"text.{code}.js").read_text(encoding="utf-8")
+                how = re.findall(r"^ {6}micHow: .*$", text, re.M)   # Windows에서 덮어쓰는 글
+                self.assertEqual(len(how), 1)
+                self.assertEqual(re.findall("[「“]([^」”]+)[」”]", how[0])[1:], list(names))   # 맨 앞은 「설정 열기」 버튼
+
+
 @unittest.skipUnless(NODE, "node가 있어야 글자 파일을 읽어 볼 수 있다")
 class TextTest(unittest.TestCase):
     def test_each_language_matches_the_base_text(self):
@@ -174,6 +190,63 @@ class RunFormTest(unittest.TestCase):
         got = self.form["있음/transcribed/녹화 있음"]
         self.assertEqual((sorted(got["buttons"]), got["primary"]), (["run.all", "run.minutes", "run.transcribe"], ["run.minutes"]))
         self.assertEqual(self.form["있음/transcribed/녹화 없음"]["buttons"], ["run.minutes"])
+
+
+@unittest.skipUnless(NODE, "node가 있어야 화면의 함수를 돌려 볼 수 있다")
+class OldPermissionRecordTest(unittest.TestCase):
+    """「녹화 준비」의 이전 권한 기록 지우기(Mac): 언제 보이고, 누르면 먼저 묻는가. 일반 앱에는 없는 버튼이라 필요한 때에만 보인다."""
+
+    def setUp(self):
+        self.got = json.loads(node(str(ROOT / "tests" / "setup_check.js"), str(STATIC)))
+
+    def test_nothing_but_elements_reaches_the_page(self):
+        for state, got in self.got["show"].items():
+            self.assertEqual(set(got["parts"]) - {"el"}, set(), state)
+
+    def test_someone_turning_it_on_for_the_first_time_sees_nothing_about_old_records(self):
+        got = self.got["show"]["처음"]
+        self.assertEqual((got["texts"], got["buttons"]), ([], []))
+
+    def test_after_a_trip_to_settings_that_did_not_help_the_button_appears(self):
+        got = self.got["show"]["다녀옴"]
+        self.assertEqual((got["texts"], got["buttons"], got["disabled"]), (["setup.staleFix(앱)"], ["setup.forget"], [False]))
+        self.assertEqual(self.got["show"]["다녀옴/요청 중"]["disabled"], [True])   # macOS에 묻는 동안에는 누를 수 없다
+
+    def test_without_an_app_to_name_only_the_way_by_hand_is_told(self):
+        got = self.got["show"]["다녀옴/앱 모름"]
+        self.assertEqual((got["texts"], got["buttons"]), (["setup.stale(앱)"], []))
+
+    def test_after_clearing_it_says_what_to_do_next_and_the_button_is_gone(self):
+        for state in ("지움", "지움/다시 묻는 중"):
+            got = self.got["show"][state]
+            self.assertEqual((got["texts"], got["buttons"]), (["setup.forgot(앱)"], []), state)
+
+    def test_the_button_asks_first_and_cancel_sends_nothing(self):
+        got = self.got["cancel"]
+        self.assertEqual(got["asked"], [["setup.forgetTitle", "setup.forgetText(앱)", "setup.forgetYes"]])
+        self.assertEqual(got["sent"], [])
+
+    def test_saying_yes_clears_the_screen_recording_record_only(self):
+        got = self.got["yes"]
+        self.assertEqual(len(got["asked"]), 1)
+        self.assertEqual(got["sent"], [["/api/setup/forget", {"kind": "screen"}]])
+
+    def test_the_question_names_the_app_and_what_stays_untouched(self):
+        script = """
+          const fs = require("fs"), vm = require("vm");
+          const window = {}; const context = vm.createContext({ window });
+          for (const f of process.argv.slice(1)) vm.runInContext(fs.readFileSync(f, "utf8"), context);
+          const t = window.TEXT.setup;
+          console.log(JSON.stringify([t.forgetTitle, t.forgetText("APP-NAME"), t.forgetYes, t.forget]));
+        """
+        untouched = {"ko": "마이크", "en": "microphone", "ja": "マイク", "zh": "麦克风"}
+        for code in ("ko", *OTHERS):
+            with self.subTest(lang=code):
+                files = [str(STATIC / "text.ko.js")] + ([] if code == "ko" else [str(STATIC / f"text.{code}.js")])
+                title, text, yes, button = json.loads(node("-e", script, *files))
+                self.assertTrue(title and yes and yes != button, (title, yes))
+                self.assertEqual(text.count("APP-NAME"), 2, text)      # 누구의 기록인지, 지운 뒤 무엇을 다시 켜는지
+                self.assertIn(untouched[code], text)                   # 마이크 권한은 그대로라고 말한다
 
 
 if __name__ == "__main__":

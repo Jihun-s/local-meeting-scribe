@@ -23,7 +23,11 @@ class SetupCase(RecordingServerCase):
         self.opened = []
         self.revealed = []
         self.host_path = "/Applications/iTerm.app"
+        self.forgotten = []     # 권한 기록을 지운 종류 (진짜 tccutil은 돌리지 않는다)
+        self.forget_works = True
         for target, name, value in ((permissions, "open_settings", self.opened.append), (permissions, "host_app", lambda *a, **k: "iTerm"),
+                                    (permissions, "bundle_id", lambda path=None: "io.example.iterm" if path else None),
+                                    (permissions, "forget", lambda kind, app=None: self.forget_works and not self.forgotten.append(kind)),
                                     (permissions, "host_app_path", lambda *a, **k: self.host_path),
                                     (permissions, "reveal_host", lambda *a, **k: bool(self.host_path) and not self.revealed.append(self.host_path)),
                                     (setup, "transcribe_model", lambda: {"name": "whisper", "present": True}),
@@ -100,6 +104,46 @@ class SetupTest(SetupCase):
         self.settled()
         self.assertEqual((self.fake.calls(), self.opened), (["ask screen"], ["screen"]))
 
+    def test_an_old_record_can_be_cleared_and_asked_for_again(self):
+        """앱을 업데이트한 뒤 목록에는 켜져 있는데 「안 됨」일 때: 그 앱의 기록만 지우고, 처음 누른 것처럼 macOS에 다시 묻는다."""
+        self.fake.put("state", "screen=missing mic=unasked")
+        self.assertEqual((self.get()["forget"], self.get()["forgot"]), (True, []))
+        self.post("/api/setup/ask", {"kind": "screen"})
+        self.assertEqual(self.settled()["asked"], ["screen"])          # 한 번 물었다: 다음부터는 설정만 여는 상태
+        code, _ = self.post("/api/setup/forget", {"kind": "screen"})
+        self.assertEqual(code, 202)
+        got = self.settled()
+        self.assertEqual(self.forgotten, ["screen"])
+        self.assertEqual(self.fake.calls(), ["ask screen", "ask screen"])   # 지운 뒤 다시 물었다
+        self.assertEqual((got["asked"], got["forgot"], self.opened), (["screen"], ["screen"], []))
+
+    def test_a_permission_that_works_is_never_cleared(self):
+        self.fake.put("state", "screen=granted mic=granted")
+        code, got = self.post("/api/setup/forget", {"kind": "screen"})
+        self.assertEqual((code, self.forgotten), (409, []))
+        self.assertIn("error", got)
+
+    def test_only_the_screen_recording_record_can_be_cleared(self):
+        self.fake.put("state", "screen=missing mic=denied")
+        self.assertEqual(self.post("/api/setup/forget", {"kind": "mic"})[0], 409)
+        self.assertEqual(self.post("/api/setup/forget", {})[0], 409)
+        self.assertEqual(self.forgotten, [])
+
+    def test_when_the_record_cannot_be_cleared_the_screen_says_so_and_asks_nothing(self):
+        self.fake.put("state", "screen=missing mic=unasked")
+        self.forget_works = False
+        code, got = self.post("/api/setup/forget", {"kind": "screen"})
+        self.assertEqual(code, 409)
+        self.assertIn("error", got)
+        self.assertEqual((self.fake.calls(), self.get()["forgot"]), ([], []))
+
+    def test_without_an_app_to_name_there_is_no_record_to_clear(self):
+        self.fake.put("state", "screen=missing mic=unasked")
+        self.host_path = None
+        self.assertIs(self.get()["forget"], False)
+        self.assertEqual(self.post("/api/setup/forget", {"kind": "screen"})[0], 409)
+        self.assertEqual(self.forgotten, [])
+
     def test_allowing_in_the_macos_prompt_is_enough(self):
         self.fake.put("state", "screen=missing mic=unasked")
         self.fake.put("ask-screen", "screen=granted mic=unasked")
@@ -164,6 +208,11 @@ class SetupTest(SetupCase):
 
 class WindowsSetupTest(SetupCase):
     SYSTEM = "win"
+
+    def test_there_is_no_record_to_clear_on_windows(self):
+        self.assertIs(self.get()["forget"], False)
+        self.assertEqual(self.post("/api/setup/forget", {"kind": "screen"})[0], 409)
+        self.assertEqual(self.forgotten, [])
 
     def test_the_screen_is_told_it_runs_on_windows(self):
         self.assertEqual(self.json("GET", "/api/options")[1]["platform"], "win")

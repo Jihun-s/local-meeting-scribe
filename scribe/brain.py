@@ -42,14 +42,14 @@ def _local_only(url, conf):
     host = urlparse(url).hostname
     if host not in LOCAL_HOSTS and not conf.get("allow_remote"):
         raise BrainError(
-            f"{host}는 이 PC가 아닌 주소입니다. 회의 내용이 해당 서버를 거칩니다. 그대로 쓰려면 [brain]에 allow_remote = true 를 적으세요."
+            f"{host}는 이 PC가 아닌 주소입니다. 회의 내용이 해당 서버를 거칩니다. 그대로 사용하려면 [brain]에 allow_remote = true 를 추가하세요."
         )
     return host
 
 
 def _need_model(conf):
     if not conf.get("model"):
-        raise BrainError('[brain]에 model 을 적어야 합니다. 예: model = "gemma4:12b"')
+        raise BrainError('[brain]에 model 을 지정해야 합니다. 예: model = "gemma4:12b"')
     return conf["model"]
 
 
@@ -99,10 +99,10 @@ def _post(url, body, timeout, headers=None, secret=None):
         raise err from None
     except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as e:   # HTTPException: 답이 오다가 끊겼다
         if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
-            raise BrainError(f"애드온이 제한 시간({timeout:g}초) 안에 답을 끝내지 못했습니다 ({url})") from e
+            raise BrainError(f"애드온이 제한 시간({timeout:g}초) 안에 응답을 마치지 못했습니다 ({url})") from e
         raise BrainError(f"애드온 서버에 연결하지 못했습니다 ({url}): {e}") from e
     except ValueError as e:
-        raise BrainError(f"애드온 서버의 답을 읽지 못했습니다: {e}") from e
+        raise BrainError(f"애드온 서버의 응답을 읽지 못했습니다: {e}") from e
 
 
 def _content(data, *path):
@@ -110,7 +110,7 @@ def _content(data, *path):
         for key in path:
             data = data[key]
     except (KeyError, IndexError, TypeError) as e:
-        raise BrainError(f"애드온 서버의 답을 읽지 못했습니다: {e!r}") from e
+        raise BrainError(f"애드온 서버의 응답을 읽지 못했습니다: {e!r}") from e
     return _THINK.sub("", data or "").strip()
 
 
@@ -132,7 +132,7 @@ class OllamaBrain:
         host = _local_only(self.url, conf)
         self.model = _need_model(conf)
         if ollama_cloud(self.model) and not conf.get("allow_remote"):
-            raise BrainError(f"{self.model}는 Ollama의 클라우드 모델(외부 AI)입니다. 회의 내용이 해당 서버를 거칩니다. 그대로 쓰려면 [brain]에 allow_remote = true 를 적으세요.")
+            raise BrainError(f"{self.model}는 Ollama의 클라우드 모델(외부 AI)입니다. 회의 내용이 해당 서버를 거칩니다. 그대로 사용하려면 [brain]에 allow_remote = true 를 추가하세요.")
         self.think = bool(conf.get("think", False))
         self.options = {"num_ctx": conf.get("num_ctx", 8192), "temperature": 0.2,
                         "num_predict": conf.get("max_tokens", MAX_TOKENS), **(conf.get("options") or {})}
@@ -148,7 +148,7 @@ class OllamaBrain:
             data = _post(self.url, body, self.timeout)
         except BrainError as e:
             if getattr(e, "code", None) == 404:
-                raise BrainError(f"{e}\n  모델이 없으면 먼저 받으세요: ollama pull {self.model}") from None
+                raise BrainError(f"{e}\n  모델이 없으면 먼저 내려받으세요: ollama pull {self.model}") from None
             raise
         return _content(data, "message", "content")
 
@@ -158,7 +158,7 @@ class OpenAIBrain:
 
     def __init__(self, conf, secret=None):
         if not conf.get("base_url"):
-            raise BrainError('[brain]에 base_url 을 적어야 합니다. 예: base_url = "http://127.0.0.1:1234/v1"')
+            raise BrainError('[brain]에 base_url 을 지정해야 합니다. 예: base_url = "http://127.0.0.1:1234/v1"')
         self.url = conf["base_url"].rstrip("/") + "/chat/completions"
         self.host = _local_only(self.url, conf)
         self.model = _need_model(conf)
@@ -195,7 +195,7 @@ class OpenAIBrain:
                 code = getattr(e, "code", None)
                 if code == 401:
                     raise BrainError(services.explain(self.host, self.model, code, e.detail)[0] if self.secret
-                                     else f"이 서버에는 API 키가 필요합니다: {self.host}. 설정의 「모델 연결」에서 키를 넣으세요.") from None
+                                     else f"이 서버에는 API 키가 필요합니다: {self.host}. 설정의 「모델 연결」에서 키를 입력하세요.") from None
                 field = _unwanted(code, getattr(e, "detail", ""), body)
                 if field is None or field in self.dropped:
                     raise
@@ -235,7 +235,7 @@ class ServiceBrain:
         name, style, base = self.service["name"], self.service["style"], self.service["base_url"]
         self.secret = self.secret or keys.get(base)
         if not self.secret:
-            raise BrainError(f"보관된 API 키가 없습니다: {name}. 설정의 「모델 연결」에서 키를 넣고 연결하세요.")
+            raise BrainError(f"저장된 API 키가 없습니다: {name}. 설정의 「모델 연결」에서 키를 입력하고 연결하세요.")
         tried = 0
         while True:
             path, body, sent = services.request(style, self.model, system, user, schema, self.limit, self.service["reserve"], self.dropped)
@@ -259,9 +259,9 @@ class ServiceBrain:
         text, why = services.answer(style, data)
         text = _THINK.sub("", text).strip()
         if why == "refused":
-            raise BrainError(f"모델이 이 내용에 답하기를 거절했습니다: {self.label}")
+            raise BrainError(f"모델이 이 내용에 대한 응답을 거부했습니다: {self.label}")
         if not text:
-            raise BrainError(f"답이 길이 상한에서 끊겼습니다: {self.label}" if why == "cut" else f"빈 답이 왔습니다: {self.label}")
+            raise BrainError(f"응답이 길이 제한에 걸려 중간에 끊겼습니다: {self.label}" if why == "cut" else f"빈 응답이 왔습니다: {self.label}")
         return text
 
 
@@ -278,7 +278,7 @@ class CommandBrain:
     def __init__(self, conf):
         self.command = [str(c) for c in conf.get("command") or []]
         if not self.command:
-            raise BrainError("[brain]에 command 를 적어야 합니다. 예: command = [\"claude\", \"-p\"]")
+            raise BrainError("[brain]에 command 를 지정해야 합니다. 예: command = [\"claude\", \"-p\"]")
         self.timeout = conf.get("timeout", 600)
         self.label = " ".join(self.command)
 
@@ -319,4 +319,4 @@ def make(conf, secret=None, **more):
         made = CommandBrain(made_conf)
         made.label = name   # 오류 글과 화면에 긴 명령줄 대신 이름을 적는다
         return made
-    raise BrainError(f"모르는 provider: {provider} (none | ollama | openai | command | {' | '.join([*vendors.VENDORS, *services.SERVICES])})")
+    raise BrainError(f"알 수 없는 provider: {provider} (none | ollama | openai | command | {' | '.join([*vendors.VENDORS, *services.SERVICES])})")

@@ -15,7 +15,7 @@ from test_app_recording import RecordingServerCase  # noqa: E402
 HANGUL = re.compile(r"[가-힣]")
 FAKE = {
     "없는 주소입니다.": "No such address.",
-    "모르는 일입니다: {}": "Unknown job: {0}",
+    "알 수 없는 작업입니다: {}": "Unknown job: {0}",
     "{} 값을 읽지 못했습니다.": "Could not read the value of {0}.",
     "{}에 {}가 없습니다.": "There is no {1} in {0}.",
     "옮기지 않았습니다: {}": "Not moved: {0}",
@@ -40,19 +40,19 @@ class TellTest(unittest.TestCase):
         self.assertEqual(said.tell("없는 주소입니다.", "xx"), "No such address.")
 
     def test_values_are_carried_over_and_may_change_places(self):
-        self.assertEqual(said.tell("모르는 일입니다: 춤", "xx"), "Unknown job: 춤")
+        self.assertEqual(said.tell("알 수 없는 작업입니다: 춤", "xx"), "Unknown job: 춤")
         self.assertEqual(said.tell("model 값을 읽지 못했습니다.", "xx"), "Could not read the value of model.")
         self.assertEqual(said.tell("설정에 model가 없습니다.", "xx"), "There is no model in 설정.")
 
     def test_an_empty_value_still_fits(self):
-        self.assertEqual(said.tell("모르는 일입니다: ", "xx"), "Unknown job: ")
+        self.assertEqual(said.tell("알 수 없는 작업입니다: ", "xx"), "Unknown job: ")
 
     def test_the_line_with_more_fixed_words_wins(self):
         self.assertEqual(said.tell("옮기지 않았습니다: a.txt, b.txt 외 3개", "xx"), "Not moved: a.txt, b.txt and 3 more")
         self.assertEqual(said.tell("옮기지 않았습니다: a.txt", "xx"), "Not moved: a.txt")
 
     def test_a_value_that_is_itself_a_message_is_told_too(self):
-        self.assertEqual(said.tell("없는 주소입니다. 이어서 하지 못했습니다: 모르는 일입니다: 춤", "xx"),
+        self.assertEqual(said.tell("없는 주소입니다. 이어서 하지 못했습니다: 알 수 없는 작업입니다: 춤", "xx"),
                          "No such address. Could not go on: Unknown job: 춤")
 
     def test_each_line_is_told_on_its_own_and_keeps_its_indent(self):
@@ -84,7 +84,7 @@ class ThroughTest(unittest.TestCase):
 
     def test_only_the_places_for_server_text_are_told(self):
         data = {"error": "없는 주소입니다.", "name": "없는 주소입니다.", "lines": ["없는 주소입니다."],
-                "last": {"ok": False, "message": "모르는 일입니다: 춤", "file": "없는 주소입니다."},
+                "last": {"ok": False, "message": "알 수 없는 작업입니다: 춤", "file": "없는 주소입니다."},
                 "problems": ["없는 주소입니다.", "그대로"], "items": [{"error": None}, {"error": "없는 주소입니다."}]}
         self.assertEqual(said.through(data, "xx"),
                          {"error": "No such address.", "name": "없는 주소입니다.", "lines": ["없는 주소입니다."],
@@ -110,7 +110,7 @@ class TableTest(unittest.TestCase):
         found = said_lines.found()
         self.assertIn("없는 주소입니다.", found)
         self.assertIn("없는 용어 마스터입니다: {}", found)
-        self.assertIn("서버: ollama serve   (다른 터미널에서 계속 띄워 둔다)", found)   # 여러 줄짜리 글은 줄마다
+        self.assertIn("서버: ollama serve   (다른 터미널에서 계속 실행해 둡니다)", found)   # 여러 줄짜리 글은 줄마다
         self.assertIn("이 회의에 화자{}는 없습니다. 있는 화자: {}", found)             # 명령줄과 같이 쓰는 모듈의 글
         self.assertNotIn("[녹화 중]", found)                                          # 화면에 보내는 글이 아닌 것
         self.assertGreater(len(found), 120)
@@ -132,19 +132,19 @@ class SaidServerTest(RecordingServerCase):
         return status, json.loads(body)
 
     def test_a_refusal_is_told_in_the_screen_language(self):
-        self.assertEqual(self.post("/api/settings", {"language": "de"}), (409, {"error": "고를 수 없는 언어입니다: de"}))
+        self.assertEqual(self.post("/api/settings", {"language": "de"}), (409, {"error": "선택할 수 없는 언어입니다: de"}))
         for code in ("en", "ja", "zh"):
             with self.subTest(lang=code):
                 status, got = self.post("/api/settings", {"language": "de"}, **{"Accept-Language": code})
                 self.assertEqual(status, 409)
-                self.assertEqual(got["error"], said.tell("고를 수 없는 언어입니다: de", code))
+                self.assertEqual(got["error"], said.tell("선택할 수 없는 언어입니다: de", code))
                 self.assertFalse(HANGUL.search(got["error"]), got["error"])
                 self.assertIn("de", got["error"])
 
     def test_the_saved_language_wins_for_messages_too(self):
         self.assertEqual(self.post("/api/settings", {"language": "en"})[0], 200)
         status, got = self.post("/api/settings", {"language": "de"}, **{"Accept-Language": "ja"})
-        self.assertEqual((status, got["error"]), (409, said.tell("고를 수 없는 언어입니다: de", "en")))
+        self.assertEqual((status, got["error"]), (409, said.tell("선택할 수 없는 언어입니다: de", "en")))
 
     def test_plain_refusals_are_told_too(self):
         status, _, body = self.request("GET", "/api/no-such-thing", headers={"Accept-Language": "en"})

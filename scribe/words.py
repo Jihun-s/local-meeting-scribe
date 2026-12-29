@@ -23,7 +23,7 @@ def reinstall():
     """녹화 도구가 없을 때 무엇을 하면 되는지"""
     if SYSTEM == "win":
         return "설치를 다시 실행하세요."
-    return "설치를 다시 실행하세요(설치할 때 쓴 명령, 또는 프로그램 폴더의 install.sh. 소스에서 설치했다면 먼저 xcode-select --install)."
+    return "설치를 다시 실행하세요(설치할 때 사용한 명령, 또는 프로그램 폴더의 install.sh. 소스에서 설치했다면 먼저 xcode-select --install)."
 
 
 def ollama_stop():
@@ -37,14 +37,14 @@ def ollama_setup():
         return ("  Windows: https://ollama.com 에서 내려받아 설치합니다\n"
                 "  서버: Ollama 앱을 켜 두거나, 다른 창에서 ollama serve")
     return ("  Mac: brew install ollama   (또는 https://ollama.com 에서 내려받기)\n"
-            "  서버: ollama serve   (다른 터미널에서 계속 띄워 둔다)")
+            "  서버: ollama serve   (다른 터미널에서 계속 실행해 둡니다)")
 
 
 def ollama_missing():
     """Ollama가 없을 때 화면에 보이는 글 (화면의 글 text.ko.js의 notInstalled와 같은 말)"""
     if SYSTEM == "win":
-        return "Ollama가 설치돼 있지 않습니다. https://ollama.com 에서 받아 설치합니다."
-    return "Ollama가 설치돼 있지 않습니다. https://ollama.com 에서 받거나 터미널에서 brew install ollama 로 설치합니다."
+        return "Ollama가 설치돼 있지 않습니다. https://ollama.com 에서 내려받아 설치하세요."
+    return "Ollama가 설치돼 있지 않습니다. https://ollama.com 에서 내려받거나 터미널에서 brew install ollama 로 설치하세요."
 
 
 def vendor_missing(name, command):
@@ -61,4 +61,4 @@ def vendor_login(name, command, status, login):
     if SYSTEM == "win":
         return f"{name}가 설치돼 있고 로그인돼 있는지 확인하세요 ({name} 앱을 열거나, 터미널에서 `{command}`를 한 번 실행)."
     return (f"{name} 명령줄 도구에 로그인돼 있는지 터미널에서 `{command} {status}`로 확인하세요. "
-            f"로그인돼 있지 않으면 `{command} {login}`으로 로그인한 뒤 다시 연결합니다.")
+            f"로그인돼 있지 않으면 `{command} {login}`으로 로그인한 뒤 다시 연결하세요.")

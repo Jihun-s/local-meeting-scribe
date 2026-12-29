@@ -769,7 +769,7 @@ exit 0
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
         self.assertEqual([c for c in self.calls() if c.startswith("open")], [])   # 열면 macOS가 경고로 막는다
         self.assertIn("xattr -dr com.apple.quarantine", got.stdout)
-        self.assertIn("지운 뒤 앱을 여세요", got.stdout)
+        self.assertIn("제거한 뒤 앱을 여세요", got.stdout)
 
     def test_the_folder_the_app_went_to_is_remembered_for_next_time(self):
         apps = self.tmp / "Apps"

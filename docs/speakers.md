@@ -2,7 +2,7 @@
 
 **English** · [한국어](speakers.ko.md)
 
-Speaker separation groups voices as `Speaker A`, `Speaker B`, …. It does not know who they are. You name a voice once, and when the same voice appears again, the program puts the name there as a **guess**.
+Speaker separation groups voices as `Speaker A`, `Speaker B` and so on. It does not know who they are. You name a voice once, and when the same voice appears again, the program puts the name there as a **guess**.
 
 In the app, use the “Speakers” tab: listen to a sample and type the name. On the command line (`transcribe.cmd` and `scribe.cmd` on Windows):
 
@@ -37,21 +37,26 @@ Names are written only in the first lines of `_speakers.txt`. The lines below ke
 
 In minutes, a confirmed name is written as it is, and a guess gets a question mark (`Bob?`). The speaker line at the top of the minutes also shows the voice group: `Alice(Speaker A)`, `Bob?(Speaker B)`.
 
-## How it recognizes a voice
+## How voices are recognized
 
 - Speaker separation writes a voice vector (256 numbers) for each group into `app-data/<name>_speakers.json` in the results folder.
 - The vectors of people you confirm are collected in `speakers/voices.json` in your data folder, one for each meeting. Guesses are never remembered.
 - A name is guessed only when the similarity is 0.6 or more and at least 0.05 higher than the next person’s. One person gets at most one group in a meeting.
 
-## Limits
+## Limitations
 
-- The threshold was set on a single recording, split in two. The same people scored 0.73–0.97 and different people at most 0.54. Another day or another microphone is harder, and this has not been measured.
+- The threshold was set on a single recording, split in two. The same people scored 0.73–0.97 and different people at most 0.54. A recording from another day or with another microphone is harder, and this has not been measured.
 - If speaker separation itself is wrong, the names are wrong too.
 - People who speak only briefly are often not recognized.
 - Where it matters who said something, check the recording.
 
 ## Treat voices as personal data
 
-A voice vector can identify a person. To share term lists, give only the `terms/` folder of your data folder: `speakers/voices.json` holds the voices, and `projects.json` the names of your projects. `speakers forget` deletes a voice. Before you send someone a meeting folder, leave out `app-data/<name>_speakers.json`. When you tell people that you are recording, tell them about this too.
+A voice vector can identify a person, so treat it as personal data.
 
-On a Mac, other accounts of the same computer cannot read the `speakers/` folder. If `voices.json` is damaged, the app goes on without the remembered voices, and the next time you confirm a name it keeps the damaged file as `voices.damaged.json` in the same folder and starts a new one. `speakers forget` does not change that copy: delete it when you no longer need it.
+- To share term lists, give only the `terms/` folder of your data folder: `speakers/voices.json` holds the voices, and `projects.json` the names of your projects.
+- Before you send someone a meeting folder, leave out `app-data/<name>_speakers.json`.
+- `speakers forget` deletes a voice.
+- When you tell people that you are recording, tell them that voice data is kept too.
+
+On a Mac, other accounts on the same computer cannot read the `speakers/` folder. If `voices.json` is damaged, the app goes on without the remembered voices, and the next time you confirm a name it keeps the damaged file as `voices.damaged.json` in the same folder and starts a new one. `speakers forget` does not change that copy: delete it when you no longer need it.

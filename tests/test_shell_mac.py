@@ -337,8 +337,19 @@ class ShellAppTest(unittest.TestCase):
         self.fake.put("state", "screen=missing mic=unasked")
         got = self.probe(self.SETUP_PROBE)
         self.assertIn("Finder에서 앱 보기", got["buttons"])
-        self.assertIn("지우고", got["text"])          # 켜져 있는데도 안 될 때(업데이트로 앱이 바뀐 뒤)
+        self.assertNotIn("지우고", got["text"])       # 처음 켜는 사람에게는 이전 권한 기록 이야기를 하지 않는다
         self.assertIn((ROOT / "VERSION").read_text(encoding="utf-8").strip(), got["text"])
+
+    def test_after_one_try_that_did_not_help_the_setup_screen_offers_to_clear_the_old_record(self):
+        """켜져 있는데도 안 될 때(업데이트로 앱이 바뀐 뒤): 한 번 켜러 갔다 온 뒤에 이전 권한 기록을 지우는 방법을 보여 준다."""
+        self.fake.put("state", "screen=missing mic=unasked")
+        asked = """
+        rec.setup = { ...rec.setup, asked: ["screen"] };
+        renderSetup();
+        const panel"""
+        got = self.probe(self.SETUP_PROBE.replace("const panel", asked))
+        self.assertIn("지우고", got["text"])
+        self.assertIn("이전 권한 기록 지우고 다시 요청", got["buttons"])
 
     STEP_PROBE = """
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -583,11 +594,11 @@ class ShellAppTest(unittest.TestCase):
         pkg = self.fake_package(f"""
 print -r -- "from_app=$SCRIBE_FROM_APP app_dir=$SCRIBE_APP_DIR args=$*" > "{log}"
 print -- "[설치] 1/5 Python 환경"
-print -- "[설치] 2/5 패키지 (고정된 판. 처음에는 몇 분 걸립니다)"
+print -- "[설치] 2/5 패키지 (고정된 버전. 처음에는 몇 분 걸립니다)"
 print -- "[설치] 3/5 녹화 도구와 앱"
 print -- "[설치] 4/5 모델"
 print -- "[모델] 받아쓰기 받는 중: 1.2GB / 3.1GB (38%)"
-print -- "[설치] 5/5 앱 놓기"
+print -- "[설치] 5/5 앱 설치"
 mkdir -p "$XDG_CONFIG_HOME/local-meeting-scribe"
 print -r -- "{ROOT}" > "$XDG_CONFIG_HOME/local-meeting-scribe/program-path"
 print -- "[설치 완료] Meeting Scribe 9.9.9"

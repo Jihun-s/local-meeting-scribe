@@ -122,7 +122,7 @@ class ScreenTest(WordsCase):
                 with self.assertRaises(actions.Refused) as caught:
                     actions.master_file(None, "proj")
                 told = str(caught.exception)
-                self.assertEqual(told, f"데이터 폴더가 정해지지 않았습니다. 터미널에서 {command} 을 먼저 실행합니다.")
+                self.assertEqual(told, f"데이터 폴더가 지정되지 않았습니다. 터미널에서 {command} 을 먼저 실행하세요.")
                 for code in ("en", "ja", "zh"):
                     there = said.tell(told, code)
                     self.assertIn(command, there)

@@ -423,7 +423,7 @@ def _keep_edited(md, base, signs):
 
 def kept_note(kept):
     """고친 회의록을 남겼다고 화면에 하는 말"""
-    return f"직접 고친 회의록은 같은 폴더에 「{filenames.tail(kept)}」로 남겼습니다. 새로 쓴 회의록에는 고친 내용이 들어 있지 않습니다."
+    return f"직접 수정한 회의록은 같은 폴더에 「{filenames.tail(kept)}」로 보관했습니다. 새로 작성한 회의록에는 수정한 내용이 포함돼 있지 않습니다."
 
 
 def redraw(minutes_file, change=None):

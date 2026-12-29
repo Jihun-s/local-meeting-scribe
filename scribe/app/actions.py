@@ -74,25 +74,25 @@ def masters(data_dir):
 def _options(terms, lang, speakers, model=None, steps=None):
     if model is not None:
         if steps != "minutes":
-            raise Refused("모델을 이번만 바꾸는 것은 회의록만 만들 때 됩니다.")
+            raise Refused("이번 한 번만 모델을 바꾸는 것은 회의록만 만들 때 가능합니다.")
         if not model or model.startswith("-") or len(model) > 200 or any(ord(c) < 32 for c in model):
             raise Refused("모델 이름을 읽지 못했습니다.")
     if terms is not None and (not _NAME.match(str(terms)) or (WINDOWS and _ODD.search(str(terms)))):
-        raise Refused("용어 마스터는 이름으로 고릅니다.")
+        raise Refused("용어 마스터는 이름으로 지정합니다.")
     if lang is not None and not _LANG.match(str(lang)):
         raise Refused(f"언어 코드를 읽지 못했습니다: {lang}")
     if speakers is not None and not (isinstance(speakers, int) and 1 <= speakers <= 30):
-        raise Refused("화자 수는 1에서 30 사이의 수로 적습니다.")
+        raise Refused("화자 수는 1에서 30 사이의 숫자로 입력하세요.")
 
 
 def command(m, steps, folder, terms=None, lang=None, speakers=None, model=None):
     """→ (일의 종류, 돌릴 명령). 할 수 없으면 Refused"""
     _options(terms, lang, speakers, model, steps)
     if steps not in STEPS:
-        raise Refused(f"모르는 일입니다: {steps}")
+        raise Refused(f"알 수 없는 작업입니다: {steps}")
     if steps == "minutes":
         if "txt" not in m.files:
-            raise Refused("아직 받아쓰지 않았습니다. 받아쓰기부터 합니다.")
+            raise Refused("아직 받아쓰지 않았습니다. 받아쓰기를 먼저 하세요.")
         return "minutes", ([sys.executable, str(SCRIBE / "cli.py"), "minutes", str(m.files["txt"])]
                            + (["--terms", terms] if terms else []) + (["--model", model] if model else []))
     if m.media is None:
@@ -150,9 +150,9 @@ def forget(memo, path):
         _note_files(memo, left)
 
 
-MAC_BLOCKED = "macOS가 막아서 파일을 쓸 수 없습니다. 파일은 원래 자리에 그대로 있습니다. 잠긴 파일이 아니라면 「시스템 설정 → 개인정보 보호 및 보안 → 파일 및 폴더」에서 Meeting Scribe를 확인해 주세요."
-SAME_NAME = "같은 이름의 다른 회의가 이미 있습니다. 파일을 이 창에 끌어다 놓으면 이름에 번호를 붙여 따로 둡니다. 파일 이름을 바꿔 다시 추가해도 됩니다."
-LIKE_RESULT = "파일 이름이 결과 파일과 같은 꼴로 끝나 구분할 수 없습니다. 파일을 이 창에 끌어다 놓으면 이름에 번호를 붙여 둡니다. 파일 이름을 바꿔 다시 추가해도 됩니다."
+MAC_BLOCKED = "macOS가 차단해 파일에 접근할 수 없습니다. 파일은 원래 위치에 그대로 있습니다. 잠긴 파일이 아니라면 「시스템 설정 → 개인정보 보호 및 보안 → 파일 및 폴더」에서 Meeting Scribe를 확인해 주세요."
+SAME_NAME = "같은 이름의 다른 회의가 이미 있습니다. 파일을 이 창에 끌어다 놓으면 이름에 번호를 붙여 따로 저장합니다. 파일 이름을 바꿔 다시 추가해도 됩니다."
+LIKE_RESULT = "파일 이름이 결과 파일과 같은 형식으로 끝나 구분할 수 없습니다. 파일을 이 창에 끌어다 놓으면 이름에 번호를 붙여 저장합니다. 파일 이름을 바꿔 다시 추가해도 됩니다."
 
 
 def _is_same(m, size):
@@ -187,7 +187,7 @@ def import_target(folder, name, size, own=False, meetings=(), source=None):
     달은 가져온 날이 아니라 그 파일이 저장된 때로 정한다.
     한 이름은 한 회의다: 앱이 아는 회의(meetings)가 이미 쓰는 이름이면 뒤에 번호를 붙인다."""
     if folder is None:
-        raise Refused("녹화 폴더가 정해지지 않았습니다.")
+        raise Refused("녹화 폴더가 지정되지 않았습니다.")
     if (not name or len(name) > 200 or name != Path(name).name or name.startswith(".") or "\\" in name
             or any(ord(c) < 32 for c in name) or (WINDOWS and _ODD.search(name))):   # Mac의 이름에는 「:」이 있을 수 있다(Finder의 「/」)
         raise Refused("파일 이름을 읽지 못했습니다.")
@@ -217,7 +217,7 @@ def import_target(folder, name, size, own=False, meetings=(), source=None):
         alike = []
     folder.mkdir(parents=True, exist_ok=True)
     if not (source and _same_drive(source, folder)) and shutil.disk_usage(folder).free < size + SPARE:
-        raise Refused("디스크에 남은 공간이 모자라 옮길 수 없습니다. 「녹화 폴더로 옮기기」를 끄면 파일을 있는 자리에서 쓸 수 있습니다." if source else "디스크에 남은 공간이 모자랍니다. 복사하지 않고 「경로로 추가」를 쓸 수 있습니다.")
+        raise Refused("디스크에 남은 공간이 부족해 옮길 수 없습니다. 「녹화 폴더로 옮기기」를 끄면 파일을 원래 위치에 둔 채로 사용할 수 있습니다." if source else "디스크에 남은 공간이 부족합니다. 복사하지 않으려면 「경로 직접 입력」으로 파일을 추가하세요.")
     dest.parent.mkdir(parents=True, exist_ok=True)
     return dest, alike
 
@@ -237,7 +237,7 @@ def recording_file(path):
         except OSError as e:
             if _blocked(e):
                 raise Refused(MAC_BLOCKED) from None
-        raise Refused("이 PC에서 그 파일을 찾지 못했습니다. 전체 경로를 적어 주세요.")
+        raise Refused("이 PC에서 그 파일을 찾지 못했습니다. 전체 경로를 입력해 주세요.")
     if not _is_recording(p.name):
         raise Refused(f"녹화나 녹음 파일이 아닙니다 ({' '.join(library.MEDIA)}).")
     return p
@@ -294,7 +294,7 @@ def move_in(memo, p, folder, own, meetings=(), progress=lambda done, size: None)
     """녹화(p)를 녹화 폴더로 옮긴다 → (경로, 옮겼는가). 같은 녹화가 이미 있으면 옮기지 않고 그 경로를 준다. 옮길 수 없으면 Refused(그대로 둔다).
     복사하지 않고 쓰던 녹화면 그 회의의 결과가 있는 폴더로 간다."""
     if p.is_symlink():   # 링크만 옮기면 끊어진다
-        raise Refused("링크는 옮길 수 없습니다. 원본 파일을 골라 주세요.")
+        raise Refused("링크는 옮길 수 없습니다. 원본 파일을 선택해 주세요.")
     mine = next((m for m in meetings if m.media is not None and library.same_path(m.media, p)), None)
     dest, same = import_target(folder, library.nfc(p.name), p.stat().st_size, own=own, source=p,
                                meetings=[replace(m, media=None) if m is mine else m for m in meetings])
@@ -306,7 +306,7 @@ def move_in(memo, p, folder, own, meetings=(), progress=lambda done, size: None)
         _carry(p, dest, progress)
     except OSError as e:
         record.drop_empty(dest.parent, folder)
-        raise Refused(MAC_BLOCKED if _blocked(e) else "파일을 옮기지 못해 원래 자리에 그대로 두었습니다. 다른 프로그램에서 열려 있으면 닫고 다시 해 주세요.") from None
+        raise Refused(MAC_BLOCKED if _blocked(e) else "파일을 옮기지 못해 원래 위치에 그대로 두었습니다. 다른 프로그램에서 열려 있으면 닫고 다시 시도해 주세요.") from None
     except Refused:
         record.drop_empty(dest.parent, folder)
         raise
@@ -340,7 +340,7 @@ def clean_title(title):
     """화면에 보일 수 있는 제목 → 앞뒤 빈칸을 뗀 것. 아니면 Refused"""
     title = title.strip()
     if len(title) > TITLE_MAX:
-        raise Refused(f"제목은 {TITLE_MAX}자까지 적을 수 있습니다.")
+        raise Refused(f"제목은 {TITLE_MAX}자까지 입력할 수 있습니다.")
     if any(ord(c) < 32 or ord(c) == 127 for c in title):
         raise Refused("제목에 줄바꿈이나 제어 문자를 넣을 수 없습니다.")
     return title
@@ -363,7 +363,7 @@ def _kept_note(drawn):
 def name_speakers(m, names):
     """묶음에 이름을 붙이거나(빈 이름이면) 지운다. 회의록도 따라가게 한다 → 한 일"""
     if "speakers" not in m.files:
-        raise Refused("화자 구분 결과가 없어 이름을 붙일 수 없습니다. 먼저 받아쓰기를 합니다.")
+        raise Refused("화자 구분 결과가 없어 이름을 붙일 수 없습니다. 받아쓰기를 먼저 하세요.")
     try:
         done = speaker_names.rename(m.files["speakers"], names)
     except ValueError as e:
@@ -378,20 +378,20 @@ def name_speakers(m, names):
 def master_file(data_dir, name):
     """용어 마스터 이름 → 파일. 데이터 폴더의 terms/ 밖으로는 나갈 수 없다."""
     if not data_dir:
-        raise Refused(f"데이터 폴더가 정해지지 않았습니다. 터미널에서 {words.run('scribe')} init 을 먼저 실행합니다.")
+        raise Refused(f"데이터 폴더가 지정되지 않았습니다. 터미널에서 {words.run('scribe')} init 을 먼저 실행하세요.")
     name = name or ""
     if not _NAME.match(name) or len(name) > 100 or name.endswith(".rejected") or any(ord(c) < 32 for c in name):
-        raise Refused("용어 마스터 이름으로 쓸 수 없습니다. 글자와 숫자로 짧게 적습니다 (예: proj).")
+        raise Refused("용어 마스터 이름으로 사용할 수 없습니다. 문자와 숫자로 짧게 입력하세요 (예: proj).")
     path = Path(data_dir) / "terms" / f"{name}.txt"
     if _ODD.search(name) and (WINDOWS or not path.is_file()):   # 새 이름은 어느 OS에서도 받지 않는다. 이미 있는 파일은 그대로 연다
-        raise Refused("용어 마스터 이름으로 쓸 수 없습니다. 글자와 숫자로 짧게 적습니다 (예: proj).")
+        raise Refused("용어 마스터 이름으로 사용할 수 없습니다. 문자와 숫자로 짧게 입력하세요 (예: proj).")
     return path
 
 
 def _canonical(text):
     text = (text or "").strip()
     if not text or re.search(r"[=#,、\n]", text):
-        raise Refused(f"정식 표기로 쓸 수 없습니다: {text!r} (비어 있거나 = # , 가 들어 있음)")
+        raise Refused(f"정식 표기로 사용할 수 없습니다: {text!r} (비어 있거나 = # , 가 들어 있음)")
     return text
 
 
@@ -407,7 +407,7 @@ def decide_proposals(m, data_dir, name, accept=(), reject=()):
     def term(ident):
         found = library.proposal_term(lines[where[ident]])[0] if ident in where else None
         if found is None:
-            raise Refused("제안이 그사이 바뀌었습니다. 화면을 새로 고친 뒤 다시 정해 주세요.")
+            raise Refused("제안이 그사이 바뀌었습니다. 화면을 새로 고친 뒤 다시 선택해 주세요.")
         found.note = ""
         return found
 
@@ -446,7 +446,7 @@ def save_master(data_dir, name, text, anyway=False):
     """용어 마스터를 저장한다. 치환에서 문제가 될 곳이 있으면 보여 주고, 그래도 저장하라고 해야 저장한다. 직전 글 하나는 남긴다."""
     path = master_file(data_dir, name)
     if len(text) > 500_000:
-        raise Refused("글이 너무 깁니다.")
+        raise Refused("내용이 너무 깁니다.")
     parsed = term_master.parse(text)
     problems = term_master.check(parsed)
     saved = anyway or not problems

@@ -16,7 +16,7 @@ set "PY=%SCRIBE_PYTHON%"
 if not defined PY set "PY=%ROOT%\.venv\Scripts\python.exe"
 if not exist "%PY%" set "PY=%ROOT%\.tools\python\python.exe"
 if exist "%PY%" goto run
-echo 파이썬이 없어 제거 프로그램을 돌리지 못합니다. 직접 넣은 파일이 있으면 옮긴 뒤 이 폴더를 지우세요: "%ROOT%"
+echo Python이 없어 제거 프로그램을 실행할 수 없습니다. 직접 넣은 파일이 있으면 다른 곳으로 옮긴 뒤 이 폴더를 지우세요: "%ROOT%"
 set CODE=2
 goto done
 

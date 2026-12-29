@@ -103,7 +103,7 @@ class Recording:
                                         text=True, encoding="utf-8", errors="replace")
             except OSError as e:
                 record.drop_empty(path.parent, root)
-                raise Refused(f"녹화 실행 파일을 띄우지 못했습니다: {e}") from None
+                raise Refused(f"녹화 실행 파일을 시작하지 못했습니다: {e}") from None
             self._proc, self._path, self._state = proc, path, "starting"
             self._info = {"file": path.name, "video": "--video" in args, "mic": bool(mic)}
             self._started, self._levels, self._quiet, self._muted = time.monotonic(), {}, {"system": 0, "mic": 0}, None
@@ -135,7 +135,7 @@ class Recording:
         """찍던 창이 닫혔어도 끝내지 않고 소리를 계속 녹음한다 → 상태. 닫힌 창이 없으면 Refused"""
         with self._lock:
             if self._state != "recording" or self._screen is None:
-                raise Refused("찍던 창이 닫히지 않았습니다.")
+                raise Refused("녹화하던 창이 닫히지 않았습니다.")
             self._screen["keep"] = True
         return self.status()
 
@@ -160,12 +160,12 @@ class Recording:
                 proc.stdin.write(f"{'mute' if off else 'unmute'} {track}\n")
                 proc.stdin.flush()
         except (OSError, ValueError):
-            raise Refused("녹화 도구에 전하지 못했습니다. 녹음은 그대로입니다.") from None
+            raise Refused("녹화 도구에 전달하지 못했습니다. 녹음은 그대로 진행 중입니다.") from None
         with self._answered:
             self._answered.wait_for(lambda: self._muted is None or self._muted[track] == off or self._proc is not proc, timeout=MUTE_WAIT)
             done = self._proc is proc and self._muted is not None and self._muted[track] == off
         if not done:
-            raise Refused("녹화 도구가 답하지 않았습니다. 지금도 그대로 녹음하고 있을 수 있습니다.")
+            raise Refused("녹화 도구가 응답하지 않았습니다. 지금도 그대로 녹음하고 있을 수 있습니다.")
         return self.status()
 
     def switch_mic(self, device):
@@ -178,7 +178,7 @@ class Recording:
             if proc is None or self._state != "recording":
                 raise Refused("녹음하는 동안에만 마이크를 바꿀 수 있습니다.")
             if not self._info.get("mic"):
-                raise Refused("마이크 없이 시작한 녹음에는 마이크를 더할 수 없습니다.")
+                raise Refused("마이크 없이 시작한 녹음에는 마이크를 추가할 수 없습니다.")
             if not (self._input and self._input.get("switch")):
                 raise Refused("이 녹화 도구는 녹음 중에 마이크를 바꾸지 못합니다.")
             told = self._mic_told
@@ -187,14 +187,14 @@ class Recording:
                 proc.stdin.write(f"mic {device}\n")
                 proc.stdin.flush()
         except (OSError, ValueError):
-            raise Refused("녹화 도구에 전하지 못했습니다. 녹음은 그대로입니다.") from None
+            raise Refused("녹화 도구에 전달하지 못했습니다. 녹음은 그대로 진행 중입니다.") from None
         answered = lambda: self._proc is not proc or (self._mic_told > told and (self._input.get("id") == device or self._input.get("error")))
         with self._answered:
             self._answered.wait_for(answered, timeout=MIC_WAIT)
             done = self._proc is proc and self._input is not None and self._input.get("id") == device and not self._input.get("error")
             why = self._input.get("error") if self._proc is proc and self._input and self._mic_told > told else None
         if not done:
-            raise Refused(why or "녹화 도구가 답하지 않았습니다. 앞의 마이크로 그대로 녹음하고 있을 수 있습니다.")
+            raise Refused(why or "녹화 도구가 응답하지 않았습니다. 이전 마이크로 계속 녹음하고 있을 수 있습니다.")
         return self.status()
 
     def _input_status(self):
@@ -366,10 +366,10 @@ class Recording:
         elif cut:
             why = stopped or [ln for ln in said if ln != ended][-1:]
             why = [w if w.endswith((".", "!", "?", "。")) else f"{w}." for w in why]   # 문장마다 화면의 언어로 옮긴다
-            message = " ".join([*why, *filter(None, [_ending(ended)])]) or f"녹화를 하지 못했습니다 (종료 코드 {code})."
+            message = " ".join([*why, *filter(None, [_ending(ended)])]) or f"녹화하지 못했습니다 (종료 코드 {code})."
         else:
             # 까닭을 말했으면 그것만 보인다: 시작하며 한 말(「마이크: …」)이 앞에 있어, 처음 두 줄만 보이면 까닭이 밀려 빠진다
-            message = _ending(ended) or " ".join(stopped or said[:2]) or f"녹화를 하지 못했습니다 (종료 코드 {code})."
+            message = _ending(ended) or " ".join(stopped or said[:2]) or f"녹화하지 못했습니다 (종료 코드 {code})."
         with self._answered:
             how = "cut" if cut else self._ended
             self.last = {"ok": ok, "file": path.name, "message": message, **({"ended": how} if how else {})}
@@ -426,7 +426,7 @@ class Listening:
             proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                     text=True, encoding="utf-8", errors="replace")
         except OSError as e:
-            raise Refused(f"녹화 실행 파일을 띄우지 못했습니다: {e}") from None
+            raise Refused(f"녹화 실행 파일을 시작하지 못했습니다: {e}") from None
         with self._lock:
             self._proc, self._levels, self._devices, self._play, self._seen = proc, {}, None, None, time.monotonic()
         threading.Thread(target=self._read, args=(proc,), daemon=True).start()

@@ -8,7 +8,7 @@ Transcription and speaker separation run on your own computer. Minutes are a sep
 |---|---|---|---|
 | Find speech | Silero VAD, on the CPU | Silero VAD (part of faster-whisper), on the CPU | Silero VAD, MIT |
 | Transcribe | mlx-whisper, on the Apple GPU | faster-whisper, on an NVIDIA GPU or the CPU | Whisper large-v3, about 3.1 GB |
-| Separate speakers | WeSpeaker, on the CPU | The same | WeSpeaker ResNet34, 26.5 MB, CC-BY-4.0 |
+| Separate speakers | WeSpeaker, on the CPU | Same as Mac | WeSpeaker ResNet34, 26.5 MB, CC-BY-4.0 |
 
 Models are downloaded once into `~/.cache/huggingface/hub`. ffmpeg is not needed.
 
@@ -23,9 +23,9 @@ In the app, open a meeting and click “Transcribe and create minutes”. On the
 
 - Results: `<name>.txt` (`[hh:mm:ss] text` on each line), `<name>.srt`, and with `--diarize` also `<name>_speakers.txt`. If a `<name>.txt` or `<name>.srt` that is not exactly what this program wrote is already there (your own notes, or a transcript you corrected), it is not overwritten: it is renamed to `<name>_set-aside.txt` or `.srt`, and you are told.
 - `--lang`: if you leave it out, the language is detected from the first 30 seconds of speech.
-- `--speakers N`: give the number of people if you know it. The N voice groups that speak most are kept and the rest is joined to the closest one. Without it the number is estimated, and a group with less than 2% of the speaking time is joined to the closest speaker.
+- `--speakers N`: give the number of people if you know it. The N voice groups that speak most are kept and the rest are joined to the closest one. Without it the number is estimated, and a group with less than 2% of the speaking time is joined to the closest speaker.
 - `--minutes`: also make minutes and term suggestions ([minutes.md](minutes.md)).
-- `--no-vad`: only when quiet voices were left out entirely. Without speech detection, Whisper may invent sentences over long, noisy silences.
+- `--no-vad`: use it only when quiet voices were left out entirely. Without speech detection, Whisper may invent sentences over long, noisy silences.
 
 ## Term lists (`--terms`)
 
@@ -46,7 +46,7 @@ C#
 It is used in three ways:
 
 - **Hints.** The correct spellings are given to Whisper from the top until 223 tokens are used up. A term is never cut in the middle. The output shows how many fitted.
-- **Replacement.** Wrong spellings after `=` are replaced with the correct one in the results (`.txt`, `.srt`, `_speakers.txt`). Only exact matches are replaced, longest first, and a Latin word is not changed when it is part of another word. `--no-replace` turns this off.
+- **Replacement.** Wrong spellings after `=` are replaced with the correct one in the results (`.txt`, `.srt`, `_speakers.txt`). Only exact matches are replaced, longest first, and a word in Latin letters is not changed when it is part of another word. `--no-replace` turns this off.
 - **Minutes.** The model that writes the minutes is given the correct spellings and your notes after `#`.
 
 ```
@@ -54,8 +54,8 @@ It is used in three ways:
 ./scribe.sh terms apply --terms <list> <transcript>…  # apply the list to existing transcripts
 ```
 
-It is better not to list people’s names or reference numbers: as hints, they can turn up in places where nobody said them.
+It is better not to list people’s names or document numbers: as hints, they can turn up in places where nobody said them.
 
 ## Differences between Mac and Windows
 
-The results have the same format, but the text can differ a little, because the engines do. Windows uses beam search; the Mac engine does not have it, so names and numbers may be wrong slightly more often there.
+The results have the same format, but the text can differ a little, because the transcription engines are different. Windows uses beam search (it compares several candidates and picks one); the Mac engine does not have it, so names and numbers may be wrong slightly more often on a Mac.
