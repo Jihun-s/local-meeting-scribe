@@ -157,7 +157,7 @@ Files only the app reads are in `app-data/` inside the meeting’s folder. If yo
 - The server listens on `127.0.0.1` only. Other devices cannot reach it.
 - It makes a new key every time it starts. You enter through an address with that key, and a cookie takes over from there. Do not send that address to anyone.
 - Requests with another `Host` or `Origin` are refused.
-- The page loads nothing from the internet (`Content-Security-Policy`). On Windows the app window is drawn by Microsoft Edge WebView2, a Microsoft component that may contact Microsoft on its own, for example to update itself.
+- The page loads nothing from the internet (`Content-Security-Policy`). To see whether a new version is out, the app’s server only looks up the release address on GitHub (at most once every six hours); you can turn this off in Settings. On Windows the app window is drawn by Microsoft Edge WebView2, a Microsoft component that may contact Microsoft on its own, for example to update itself.
 - An API key is kept only in the computer’s password store (Windows Credential Manager, macOS Keychain). The page never gets it back, and it is sent only over `https` or to a server on this computer.
 - A command to run cannot be entered on the page.
 - The `config.toml` in the data folder can change only settings for the minutes. A folder you sync or receive from someone cannot set a command or a server address.

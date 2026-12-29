@@ -110,7 +110,7 @@ powershell -c "irm https://github.com/Jihun-s/local-meeting-scribe/releases/late
 
 ### 常见问题
 
-- **什么时候会使用网络？** 安装时、点击“检查更新”时和下载模型时。Windows 上的应用窗口由 Microsoft Edge WebView2 显示，这个组件可能会为了自身更新等原因连接 Microsoft。
+- **什么时候会使用网络？** 安装时、检查是否有新版本时和下载模型时。应用会自动检查新版本：只查询 GitHub 上的发布地址，不会发送会议内容或电脑的信息。可以在设置的“自动检查新版本”中关闭。Windows 上的应用窗口由 Microsoft Edge WebView2 显示，这个组件可能会为了自身更新等原因连接 Microsoft。
   使用外部 AI 而不是本地 LLM 时，会议内容（转写的文字、说话人姓名和你选择的术语表）会经过相应的服务器。音频和视频不会发送。
 - **能用 OpenAI、Grok 这类需要 API 密钥的服务吗？** 可以。在设置中选择“使用 API 密钥的服务”，再从 OpenAI、Claude、Gemini、Grok 中选择一个，然后粘贴你在该服务创建的密钥。密钥保存在这台电脑的密码管理功能中，费用由该服务的公司按实际用量收取。[详细说明](docs/minutes.md)（英文）
 - **我想先看一下安装脚本。** 在 Mac 上，用 `curl -fsSL <上面的地址> -o get.sh` 下载并查看内容，然后用 `bash get.sh` 运行。在 Windows 上，请从发布页面下载 `get.ps1` 查看。

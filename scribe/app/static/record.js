@@ -809,6 +809,8 @@ function renderPlaces() {
       select("pref-then", T.rec.thenLabel, Object.entries(T.rec.then), r.then || "none"),
       select("pref-terms", T.run.terms, [["", T.run.noTerms], ...o.masters.map((n) => [n, n])], o.masters.includes(r.terms) ? r.terms : ""),
       select("pref-ollama", T.prefs.ollama, Object.entries(T.prefs.ollamaChoices), a.stop_ollama || "ask")),
+    el("label", { class: "check" }, el("input", { type: "checkbox", id: "pref-updates", checked: a.check_updates !== false, onchange: savePrefs }), el("span", {}, T.prefs.updates)),
+    el("p", { class: "meta" }, T.prefs.updatesHelp),
     el("p", { class: "settings-note", role: "status" }, rec.prefNote),
     state.options.recording && state.options.recording.available && [el("h2", {}, T.prefs.setup), el("p", { class: "meta" }, T.prefs.setupHelp),
       el("p", {}, el("a", { href: "#/setup" }, T.setup.link))]);
@@ -872,13 +874,14 @@ function watchPlaces() {
 
 async function savePrefs() {
   const focused = document.activeElement && document.activeElement.id;   // 다시 그려도 고르던 칸에 머문다
-  const got = await post("/api/settings", { then: $("pref-then").value, terms: $("pref-terms").value, stop_ollama: $("pref-ollama").value })
+  const got = await post("/api/settings", { then: $("pref-then").value, terms: $("pref-terms").value, stop_ollama: $("pref-ollama").value, check_updates: $("pref-updates").checked })
     .catch(() => ({ error: T.failed }));
   rec.prefNote = got.error || T.prefs.saved;
   if (!got.error) {
     Object.assign(state.options, got);
     rec.opts = null;
     renderRecord();
+    checkUpdate();   // 켜거나 끈 것을 바로 따른다
   }
   renderPlaces();
   if (focused && $(focused)) $(focused).focus();

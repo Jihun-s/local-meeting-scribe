@@ -369,7 +369,11 @@ class RealShellTest(unittest.TestCase):
         self.dir = Path(self.tmp.name)
         fake = support.executable(self.dir / "fake-record", FAKE.format(dir=str(self.dir)))
         self.env = support.env(self.dir, SCRIBE_RECORD_BIN=fake, SCRIBE_SHELL_NAME=f"scribe-test-{os.getpid()}-{self.id().rsplit('.', 1)[-1][:40]}",
-                               PYTHONDONTWRITEBYTECODE="1", HF_HUB_OFFLINE="1")
+                               PYTHONDONTWRITEBYTECODE="1", HF_HUB_OFFLINE="1",
+                               https_proxy="http://127.0.0.1:9")   # 밖으로 가는 길을 막는다: 끝내는 중에 설정 파일이 먼저 지워지면 서버는 기본값대로 새 버전을 묻는다
+        self.config = self.dir / "cfg" / "local-meeting-scribe" / "machine.toml"
+        self.config.parent.mkdir(parents=True)
+        self.config.write_text("[app]\ncheck_updates = false\n", encoding="utf-8")   # 화면이 열리면 새 버전을 묻는다. 테스트는 밖으로 묻지 않는다
         self.started = []
 
     def start(self, js=None, *args):
@@ -495,6 +499,44 @@ class RealShellTest(unittest.TestCase):
         self.assertIn("현재 버전은 0.4.0", shown[-1]["text"])
         self.assertEqual(shown[-1]["buttons"], ["업데이트 시작", "취소"])
         self.assertNotIn("update", seen)   # 누르기 전에는 앱을 끄지 않는다
+
+    CARD = """
+        const settled = () => state.options && state.update && state.brain && document.querySelector('.side-version');   // 이 답들이 올 때마다 옆 칸을 다시 그린다
+        for (let i = 0; i < 150 && !settled(); i++) await new Promise((r) => setTimeout(r, 100));
+        state.update = { enabled: true, current: '0.4.0', latest: '0.4.1', newer: true, page: 'http://127.0.0.1:9/none/latest' };
+        renderModel();
+        const button = document.querySelector('.side-update button');   // 창 밖에서 연 화면이면 버튼이 아니라 릴리스 페이지의 링크다
+        if (!button || button.textContent !== TEXT.setup.updateNow) return 'the card has ' + document.querySelector('.side-update').innerHTML;
+        button.click();
+        await new Promise(() => {});
+    """
+
+    def test_the_card_about_a_new_version_opens_the_update_window(self):
+        self.program("0.4.0", "0.4.1")
+        proc = self.start(self.CARD)
+        seen = self.said(proc, "latest")
+        seen += self.said(proc, "shown", seconds=10)
+        proc.kill()
+        shown = json.loads(seen[-1][len("shown "):])
+        self.assertIn("새 버전(0.4.1)", shown["text"])
+        self.assertEqual(shown["buttons"], ["업데이트 시작", "취소"])
+        self.assertFalse([line for line in seen if line.startswith("outside")], seen)   # 브라우저로 나가지 않는다
+
+    def test_the_button_stops_turning_once_the_update_window_is_there(self):
+        """누르면 업데이트 화면이 열릴 때까지 테두리가 돈다. Windows에서는 창이 따로 뜨고 앱의 화면이 그대로 남아, 멈추지 않으면 창을 닫은 뒤에도 돈다"""
+        self.program("0.4.0", "0.4.1")
+        proc = self.start(self.CARD.replace("await new Promise(() => {});", """
+            const pressed = button.classList.contains('busy');
+            for (let i = 0; i < 50 && button.classList.contains('busy'); i++) await new Promise((r) => setTimeout(r, 100));
+            return { pressed, after: button.classList.contains('busy'), same: button.isConnected };   // same: 다시 그려져서 멈춘 것이 아니다
+        """))
+        got = json.loads(self.said(proc, "probe")[-1][len("probe "):])
+        self.assertEqual(got, {"pressed": True, "after": False, "same": True})
+
+    def test_the_tests_do_not_ask_the_internet_for_a_new_version(self):
+        proc = self.start("return await (await fetch('/api/update')).json();")
+        self.assertFalse(json.loads(self.said(proc, "probe")[-1][len("probe "):])["enabled"])
+        self.assertEqual(self.finished(proc), 0)
 
     def test_nothing_is_offered_when_this_is_already_the_latest(self):
         for latest in ("0.4.1", "0.4.0"):
@@ -653,9 +695,8 @@ class RealShellTest(unittest.TestCase):
         for tail, text in {".srt": "1\n00:00:01,000 --> 00:00:04,000\n안녕하세요\n\n", ".txt": "[00:00:01] 안녕하세요\n",
                            "_minutes.md": "# 회의록: 시험\n\n## 개요\n\n" + "일정을 다시 확인했다.\n\n" * 40}.items():
             (lib / base / (base + tail)).write_text(text, encoding="utf-8")
-        config = self.dir / "cfg" / "local-meeting-scribe" / "machine.toml"
-        config.parent.mkdir(parents=True)
-        config.write_text(f"[library]\ndir = {support.toml_string(lib)}\n", encoding="utf-8")
+        with self.config.open("a", encoding="utf-8") as f:
+            f.write(f"[library]\ndir = {support.toml_string(lib)}\n")
         proc = self.start("""
             const tell = (state) => window.webkit.messageHandlers.scribe.postMessage({ state });
             const wait = async (ok) => { for (let i = 0; i < 150; i++) { if (ok()) return; await new Promise((r) => setTimeout(r, 100)); } throw new Error('never: ' + ok); };

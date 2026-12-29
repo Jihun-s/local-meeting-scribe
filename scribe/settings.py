@@ -44,6 +44,8 @@ DEFAULTS = {
     "app": {
         "stop_ollama": "ask",                    # 앱이 띄운 Ollama를 끝낼 때: ask(묻는다) | yes(같이 끈다) | no(그대로 둔다)
         "language": "",                          # 화면 언어: ko | en | ja | zh. 비우면 화면을 여는 쪽(시스템)의 언어를 따른다
+        "check_updates": True,                   # 새 버전이 나왔는지 앱이 스스로 확인한다(릴리스 주소만 본다). 끄면 밖으로 묻지 않는다
+        "label": "",                             # 앱 이름 옆에 보일 짧은 글(예: TEST). 환경을 구분할 때 손으로 적는다. 12자까지
     },
     "translate": {
         "provider": "same",                       # 화면에서 번역해 볼 때 쓸 모델: same([brain]과 같다) | ollama | claude | codex | openai-api | claude-api | gemini-api | grok-api

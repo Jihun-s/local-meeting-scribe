@@ -1527,7 +1527,7 @@ function renderModel() {
       link("#/settings", T.model.setup, "settings"),
       link("#/terms", T.terms.link, "terms"),
       el("button", { class: "link", type: "button", onclick: askQuit }, T.quit.button)),
-    sideVersion());
+    ...[sideVersion()].filter(Boolean));   // replaceChildren은 null을 글자로 그린다
   const made = $("minutes-made"), fresh = made && state.detail && madeBy(state.detail);   // 모델 정보가 늦게 오거나 바뀌면 회의록 위의 한 줄만 고친다
   if (fresh) made.replaceWith(fresh);
 }
@@ -1540,9 +1540,53 @@ function sideVersion() {
   const update = shellAsk("update"), about = state.options.about;
   const outside = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
   return el("div", { class: "side-version" }, el("span", {}, T.setup.version(version)),
-    update && el("button", { class: "link", type: "button", onclick: update }, T.setup.checkUpdate),
+    sideUpdate() || (update && el("button", { class: "link", type: "button", onclick: update }, T.setup.checkUpdate)),   // 새 버전이 있으면 그 자리에 알림
     about && el("div", { class: "side-about" }, el("span", {}, about.copyright),
       outside(about.home, T.setup.officialPage), outside(about.license, T.setup.license)));
+}
+
+// --- 새 버전 알림과 환경 라벨 ---
+
+// 새 버전이 나왔으면 작은 동그란 버튼(아래 화살표) 하나로 알린다: 옆 칸의 버전 줄 끝과, 좁은 창에서는 위 줄에. 자리를 더 차지하지 않는다
+// 앱 창 안(Mac, Windows)이면 누르면 업데이트 화면이 열리고 그때까지 테두리가 돈다. 브라우저에서는 릴리스 페이지가 열린다
+function updateDot() {
+  const u = state.update;
+  if (!u || !u.newer) return null;
+  const open = shellAsk("update"), tip = T.setup.updateNew(u.latest), read = (text) => el("span", { class: "sr" }, text);   // 그림뿐인 버튼: 읽어 주는 글을 넣는다
+  return open
+    ? el("button", { class: "update-dot", type: "button", title: tip, onclick: (e) => { e.currentTarget.classList.add("busy"); open(); } }, read(T.setup.updateNow))
+    : el("a", { class: "update-dot", href: u.page, target: "_blank", rel: "noopener noreferrer", title: tip }, read(T.setup.updateSee));
+}
+
+function sideUpdate() {
+  const dot = updateDot();
+  return dot && el("span", { class: "side-update", role: "status" }, dot, el("span", { class: "update-new" }, T.setup.updateNew(state.update.latest)));
+}
+
+// 서버에 묻는다(서버는 답을 몇 시간 기억하고, 설정에서 꺼 두었으면 인터넷에 묻지 않는다)
+async function checkUpdate() {
+  state.update = await api("/api/update").catch(() => null);
+  // 버전 줄이 처음에 보이지 않는 창에도 같은 버튼을 둔다: 좁은 창은 위 줄(bar-update), 넓고 낮은 창은 옆 칸의 이름 옆(brand-update). 어느 것이 보일지는 CSS가 정한다
+  for (const [id, place] of [["bar-update", (dot) => $("bar-rec").before(dot)], ["brand-update", (dot) => $("brand").after(dot)]]) {
+    const old = $(id), dot = updateDot();
+    if (old) old.remove();
+    if (dot) {
+      dot.id = id;
+      place(dot);
+    }
+  }
+  renderModel();
+}
+
+// 설정 파일에 적은 환경 라벨(예: TEST)을 앱 이름 옆에 붙인다: 테스트용 앱과 평소 쓰는 앱을 화면에서 구분한다
+function applyLabel() {
+  const label = state.options && state.options.label;
+  for (const id of ["brand", "bar-home"]) {
+    const old = $(id).querySelector(".env-badge");
+    if (old) old.remove();
+    if (label) $(id).append(el("span", { class: "env-badge" }, label));
+  }
+  document.title = label ? `Meeting Scribe ${label}` : "Meeting Scribe";
 }
 
 // --- 앱 끝내기 ---
@@ -2031,11 +2075,14 @@ async function start() {
     state.options = await api("/api/options");
     useTextFor(state.options.platform);   // Windows에서 달라지는 글 (text.ko.js)
     renderLang();
+    applyLabel();
     renderImportBox();
     rec.status = await api("/api/record");
     renderModel();
     renderRecord();
     watchRecord();
+    checkUpdate();   // 기다리지 않는다
+    setInterval(checkUpdate, 6 * 3600 * 1000);
     api("/api/brain").then((brain) => {   // 기다리지 않는다: Ollama가 없으면 답이 1~2초 늦다
       state.brain = brain;
       renderModel();

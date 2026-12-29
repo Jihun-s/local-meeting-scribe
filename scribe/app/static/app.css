@@ -37,6 +37,20 @@ html, body { height: 100%; margin: 0; }
 .side-version button.link { font-size: 11.5px; }
 .side-about { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 2px 8px; }   /* 만든 사람과 공식 페이지: 판 번호 아래 한 줄 */
 .side-about a { color: var(--soft); }
+/* 새 버전 알림: 버전 줄 끝의 작은 동그란 버튼(아래 화살표)과 버전 번호. 누르면 업데이트 화면이 열릴 때까지 테두리가 돈다 */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.side-update { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
+.update-dot { flex: none; display: inline-flex; align-items: center; justify-content: center; position: relative; width: 20px; height: 20px; padding: 0; border: 1.5px solid var(--accent); border-radius: 50%; background: var(--accent-bg); color: var(--accent); text-decoration: none; cursor: pointer; }
+.update-dot::before { content: "↓"; font-size: 12px; font-weight: 700; line-height: 1; }
+.update-dot:hover { background: var(--accent); color: var(--on-accent); }
+.update-dot.busy { border-top-color: transparent; animation: update-spin 0.9s linear infinite; }
+.update-dot.busy::before { animation: update-spin 0.9s linear infinite reverse; }   /* 화살표는 돌지 않는다 */
+@keyframes update-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .update-dot.busy, .update-dot.busy::before { animation: none; } }
+#brand-update { display: none; }   /* 옆 칸의 이름 옆: 넓고 낮은 창에서만 보인다(옆 칸 전체가 굴러 버전 줄이 맨 아래로 간다) */
+@media (min-width: 860px) and (max-height: 640px) { #brand-update { display: inline-flex; align-self: flex-end; margin: -38px 8px 18px 0; } }
+/* 환경 라벨(예: TEST): 앱 이름 옆의 색 있는 배지. 테스트용 앱의 아이콘과 같은 주황 */
+.env-badge { display: inline-block; margin-left: 7px; padding: 1px 7px; border-radius: 5px; background: #c2570c; color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; vertical-align: 2px; }
 button.link { border: 0; background: none; padding: 0; font-size: 12px; color: var(--soft); text-decoration: underline; }
 dialog.ask { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); padding: 18px 20px; max-width: 420px; }
 dialog.ask::backdrop { background: rgba(0, 0, 0, 0.35); }
@@ -371,6 +385,7 @@ button.primary.danger { background: #b3261e; border-color: #b3261e; color: #fff;
   #bar { grid-row: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px 96px 6px 10px; background: var(--side); border-bottom: 1px solid var(--line); }   /* 오른쪽 끝은 화면 언어의 자리 */
   #bar button { flex: none; padding: 4px 10px; font-size: 13.5px; }
   #bar-menu::before { content: "☰"; margin-right: 6px; }
+  #bar-update { width: 26px; height: 26px; }   /* 좁은 창: 옆 칸이 접혀 있어 위 줄에도 같은 버튼을 둔다 */
   #bar-home { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: inherit; text-decoration: none; }
   #bar-rec { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
   #bar-rec[hidden] { display: none; }

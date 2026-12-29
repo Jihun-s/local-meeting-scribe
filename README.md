@@ -110,7 +110,7 @@ If a new version changes the Mac app itself, macOS may ask you to turn the recor
 
 ### Common questions
 
-- **When does the app use the network?** To install, to check for updates (when you click it) and to download models. On Windows the app window uses Microsoft Edge WebView2, which may contact Microsoft on its own, for example to update itself.
+- **When does the app use the network?** To install, to check for a new version and to download models. The app checks for a new version by itself: it only looks up the release address on GitHub and sends nothing about your meetings or your computer. You can turn this off with “Check for new versions automatically” in Settings. On Windows the app window uses Microsoft Edge WebView2, which may contact Microsoft on its own, for example to update itself.
   If you use an external AI instead of a local LLM, the meeting content (the transcribed text, the speakers’ names and the term list you chose) passes through that server. Audio and video are never sent.
 - **Can I use OpenAI, Grok or another service with an API key?** Yes. In Settings, choose “A service with an API key”, pick OpenAI, Claude, Gemini or Grok, and paste a key you created there. The key is kept in your computer’s password store, and the service bills you for what you use. See [docs/minutes.md](docs/minutes.md).
 - **I want to read the script before running it.** Mac: `curl -fsSL <the address above> -o get.sh`, read it, then `bash get.sh`. Windows: download `get.ps1` from the releases page and read it.

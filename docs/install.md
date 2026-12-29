@@ -92,6 +92,8 @@ Run `<program folder>/scribe.sh locations` to see the current locations.
 
 In the app, click “Check for updates” at the bottom left, “Update…” at the bottom of the “Recording setup” screen, or 「업데이트…」 (Update…) in the app menu. The app reopens with an update screen that first asks GitHub for the latest version.
 
+When a new version is out, a round arrow button and “Version … is available” appear next to the version number in the app. The button opens the same screen (in a page opened in a browser it opens the release page). You can turn this check off with “Check for new versions automatically” in Settings.
+
 - If there is a newer version, it shows the number and 「업데이트 시작」 (Start update). Nothing is downloaded until you click it.
 - If you have the latest version, it says so and offers 「다시 설치」 (Reinstall), which helps if the program is not working properly.
 - If it cannot check, for example without internet, it installs nothing, and 「GitHub에서 확인」 (Check on GitHub) opens the releases page.

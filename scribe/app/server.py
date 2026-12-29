@@ -39,6 +39,7 @@ import vendors
 import words
 
 from . import actions, audio, connect, jobs, lang, library, ollama, pick, said, setup
+from . import update
 from . import projects, reveal, tidy, trash
 from . import recording as capture   # App의 recording은 녹화 폴더다
 
@@ -132,6 +133,7 @@ class App:
         self._translated = {}                                   # (회의 id, 무엇, 언어) → {"sign": 원문의 지문, "model": 이름, "texts": {번호: 번역}}
         self.translations = self.cache_dir / "translate"        # 번역을 남겨 두는 곳 (회의 폴더에는 쓰지 않는다)
         self.jobs = jobs.Jobs(on_done=self._job_done)
+        self.update = update.Checker()                          # 새 버전이 나왔는지: 화면이 물을 때만 밖으로 묻는다
         self.recorder = capture.Recording(on_done=self._recorded)
         self.flasher = capture.Flash()
         self.listener = capture.Listening()   # 녹화 전 소리 확인
@@ -991,10 +993,27 @@ class Handler(BaseHTTPRequestHandler):
         app = self.server.app
         self._json(200, {"masters": actions.masters(app.data_dir) if app.data_dir else [], "library": app.library is not None,
                          "defaults": app.defaults, "people": actions.people(app.data_dir), "picker": pick.available(),
-                         "recording": self._recording_defaults(), "platform": words.SYSTEM, "app": {"stop_ollama": settings.load()["app"]["stop_ollama"]},
+                         "recording": self._recording_defaults(), "platform": words.SYSTEM, "app": self._app_prefs(), "label": self._label(),
                          "language": self._language(), "languages": [[code, name] for code, name in lang.NAMES.items()],
                          "version": about.version(),
                          "about": {"copyright": about.COPYRIGHT, "home": about.HOME, "license": about.LICENSE}})
+
+    def _app_prefs(self):
+        conf = settings.load()["app"]
+        return {"stop_ollama": conf["stop_ollama"], "check_updates": conf["check_updates"] is not False}
+
+    def _label(self):
+        """앱 이름 옆에 보일 환경 라벨(machine.toml의 [app] label). 화면에서 바꾸는 곳은 없다"""
+        label = settings.load()["app"].get("label")
+        return label.strip()[:12] if isinstance(label, str) else ""
+
+    def update_state(self):
+        """새 버전이 나왔는가. 꺼 두었으면 밖으로 묻지 않는다"""
+        current, page = about.version(), about.RELEASES + "/latest"
+        if not self._app_prefs()["check_updates"]:
+            return self._json(200, {"enabled": False, "current": current, "latest": None, "newer": False, "page": page})
+        latest = self.server.app.update.latest()
+        self._json(200, {"enabled": True, "current": current, "latest": latest, "newer": update.newer(latest, current), "page": page})
 
     def _recording_defaults(self):
         conf = settings.load()["recording"]
@@ -1153,8 +1172,8 @@ class Handler(BaseHTTPRequestHandler):
         self._json(200, {"shown": app.flasher.show(args)})
 
     def preferences(self):
-        """이 PC의 기본값: 녹화가 끝나면 할 일과 그때 쓸 용어 마스터, 끝낼 때 앱이 띄운 Ollama를 끌지, 화면 언어"""
-        data = self._fields({"then": str, "terms": str, "stop_ollama": str, "language": str})
+        """이 PC의 기본값: 녹화가 끝나면 할 일과 그때 쓸 용어 마스터, 끝낼 때 앱이 띄운 Ollama를 끌지, 화면 언어, 새 버전을 스스로 확인할지"""
+        data = self._fields({"then": str, "terms": str, "stop_ollama": str, "language": str, "check_updates": bool})
         if data is None:
             return
         app = self.server.app
@@ -1173,8 +1192,10 @@ class Handler(BaseHTTPRequestHandler):
             home.write_table("app", {"stop_ollama": data["stop_ollama"]})
         if "language" in data:
             home.write_table("app", {"language": data["language"]})
+        if "check_updates" in data:
+            home.write_table("app", {"check_updates": data["check_updates"]})
         app.reload()
-        self._json(200, {"recording": self._recording_defaults(), "app": {"stop_ollama": settings.load()["app"]["stop_ollama"]}, "language": self._language()})
+        self._json(200, {"recording": self._recording_defaults(), "app": self._app_prefs(), "language": self._language()})
 
     # --- 저장 위치 ---
 
@@ -1667,6 +1688,7 @@ GET = [
     (r"/api/meetings", "meetings"),
     (r"/api/projects", "project_list"),
     (r"/api/options", "options"),
+    (r"/api/update", "update_state"),
     (r"/api/jobs", "jobs"),
     (r"/api/brain", "brain"),
     (r"/api/translate", "translate_model"),

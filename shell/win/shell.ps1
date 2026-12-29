@@ -96,6 +96,11 @@ try {
         if ($global:Ready -and $Web) { [void]$Web.ExecuteScriptAsync("void shellCommand('" + $name + "')") }
     }
 
+    # The page turns the border of its update button until the update screen is there. Here that is a window of its own and the page stays.
+    function Stop-Turning {
+        [void]$Web.ExecuteScriptAsync("document.querySelectorAll('.update-dot.busy').forEach((dot) => dot.classList.remove('busy'))")
+    }
+
     function Start-Probe {
         if ($global:Probed) { return }
         $global:Probed = $true
@@ -358,7 +363,7 @@ try {
                         $names = @($m.PSObject.Properties.Name)
                         if ($names -contains 'probe') { if ($Selftest) { Say ('probe ' + $m.probe); Stop-Shell } }
                         elseif ($names -contains 'probeError') { if ($Selftest) { Say ('error probe: ' + $m.probeError); Stop-Shell } }
-                        elseif ($names -contains 'command') { if ($m.command -eq 'relaunch') { Say 'relaunch' } elseif ($m.command -eq 'update') { Start-Ask } }
+                        elseif ($names -contains 'command') { if ($m.command -eq 'relaunch') { Say 'relaunch' } elseif ($m.command -eq 'update') { Start-Ask; Stop-Turning } }
                         elseif ($names -contains 'state') { Read-State $m }
                     } catch { Say ('error message: ' + $_.Exception.Message) }
                 })

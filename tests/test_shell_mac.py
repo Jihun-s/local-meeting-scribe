@@ -41,10 +41,11 @@ class ShellAppTest(unittest.TestCase):
         conf = self.tmp / "cfg" / "local-meeting-scribe"
         conf.mkdir(parents=True)
         (self.tmp / "home").mkdir()
-        (conf / "machine.toml").write_text(f'[recording]\ndir = "{self.rec}"\n', encoding="utf-8")
+        (conf / "machine.toml").write_text(f'[recording]\ndir = "{self.rec}"\n\n[app]\ncheck_updates = false\n', encoding="utf-8")   # 화면이 열리면 새 버전을 묻는다. 테스트는 인터넷에 묻지 않는다
         # HOME: 서버(Python)가 듣기용 파일을 두는 캐시 폴더가 사용자의 것이 아니게 한다
         self.env = {**os.environ, "SCRIBE_REPO": str(ROOT), "HOME": str(self.tmp / "home"), "XDG_CONFIG_HOME": str(self.tmp / "cfg"),
-                    "MEETING_SCRIBE_HOME": str(self.tmp / "data"), "SCRIBE_RECORD_BIN": str(self.fake.install(self, self.tmp / "fake"))}
+                    "MEETING_SCRIBE_HOME": str(self.tmp / "data"), "SCRIBE_RECORD_BIN": str(self.fake.install(self, self.tmp / "fake")),
+                    "https_proxy": "http://127.0.0.1:9"}   # 끝내는 중에 설정 파일이 먼저 지워져도 묻지 못하게 길을 막는다(Windows의 창 테스트와 같다)
 
     def run_shell(self, env=None, timeout=90):
         return subprocess.run([str(BIN), "--selftest"], env=env or self.env, capture_output=True, text=True, timeout=timeout)
